@@ -1,0 +1,115 @@
+{%- liquid
+  assign terms_escaped = search.terms | escape
+  assign card_sizes = '(min-width: 1200px) 280px, (min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw'
+-%}
+
+{%- paginate search.results by section.settings.results_per_page -%}
+  {%- liquid
+    assign product_count = 0
+    assign other_count = 0
+    for item in search.results
+      if item.object_type == 'product'
+        assign product_count = product_count | plus: 1
+      else
+        assign other_count = other_count | plus: 1
+      endif
+    endfor
+  -%}
+  <div class="container search-page">
+    <header class="page-header">
+      {%- render 'breadcrumbs' -%}
+      <h1 class="page-header__title">
+        {%- if search.performed -%}
+          {{ 'search.results_title' | t: terms: terms_escaped }}
+        {%- else -%}
+          {{ 'search.title' | t }}
+        {%- endif -%}
+      </h1>
+
+      <form action="{{ routes.search_url }}" method="get" role="search" class="search-form search-page__form">
+        <label for="SearchPageInput" class="visually-hidden">{{ 'search.label' | t }}</label>
+        {%- render 'icon', icon: 'search', class: 'search-form__icon' -%}
+        <input
+          id="SearchPageInput"
+          class="search-form__input"
+          type="search"
+          name="q"
+          value="{{ terms_escaped }}"
+          placeholder="{{ 'search.placeholder' | t }}"
+          autocomplete="off"
+        >
+        <input type="hidden" name="options[prefix]" value="last">
+        <button type="submit" class="button">{{ 'search.submit' | t }}</button>
+      </form>
+
+      {%- if search.performed -%}
+        <p class="page-header__text">{{ 'search.results_count' | t: count: search.results_count }}</p>
+      {%- endif -%}
+    </header>
+
+    {%- if search.performed -%}
+      {%- if search.results_count > 0 -%}
+        <div class="section search-page__results">
+          {%- if product_count > 0 -%}
+            <ul class="product-grid product-grid--4" role="list">
+              {%- for item in search.results -%}
+                {%- if item.object_type == 'product' -%}
+                  <li>{%- render 'product-card', product: item, sizes: card_sizes -%}</li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+
+          {%- if other_count > 0 -%}
+            <ul class="search-page__others" role="list">
+              {%- for item in search.results -%}
+                {%- unless item.object_type == 'product' -%}
+                  <li class="search-page__other">
+                    <p class="eyebrow">{{ 'search.types' | append: '.' | append: item.object_type | t }}</p>
+                    <h2 class="search-page__other-title">
+                      <a href="{{ item.url }}">{{ item.title | escape }}</a>
+                    </h2>
+                    {%- assign excerpt = item.content | strip_html | truncatewords: 30 -%}
+                    {%- if excerpt != blank -%}
+                      <p class="text-muted">{{ excerpt }}</p>
+                    {%- endif -%}
+                  </li>
+                {%- endunless -%}
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+
+          {%- render 'pagination', paginate: paginate -%}
+        </div>
+      {%- else -%}
+        <div class="empty-state">
+          <h2 class="empty-state__title">{{ 'search.empty.title' | t: terms: terms_escaped }}</h2>
+          <p class="empty-state__text">{{ 'search.empty.text' | t }}</p>
+          <div class="empty-state__actions">
+            <a href="{{ routes.collections_url }}" class="button">{{ 'cart.empty.collections' | t }}</a>
+            {%- assign search_whatsapp_label = 'whatsapp.enquire' | t -%}
+            {%- render 'whatsapp-link', label: search_whatsapp_label, class: 'button button--secondary', show_icon: true -%}
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "t:sections.main_search.name",
+  "class": "section-main-search",
+  "settings": [
+    {
+      "type": "range",
+      "id": "results_per_page",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "label": "t:sections.main_search.settings.results_per_page.label",
+      "default": 24
+    }
+  ]
+}
+{% endschema %}

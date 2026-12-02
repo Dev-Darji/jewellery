@@ -1,0 +1,45 @@
+{% doc %}
+  Link that opens a WhatsApp chat with a prefilled, URL-encoded message.
+  Outputs nothing when WhatsApp is turned off or no number is set in Theme settings.
+
+  @param {string} [message] - Prefilled message. Falls back to the theme setting, then the standard greeting.
+  @param {string} [label] - Visible link text
+  @param {string} [class] - CSS classes for the link
+  @param {boolean} [show_icon] - Show the WhatsApp icon before the label
+  @param {string} [aria_label] - Accessible name, required when there is no visible label
+
+  @example
+  {% render 'whatsapp-link', label: 'Enquire on WhatsApp', class: 'button button--secondary', show_icon: true %}
+{% enddoc %}
+{%- liquid
+  assign wa_number = settings.whatsapp_number | strip | remove: '+' | remove: ' ' | remove: '-' | remove: '(' | remove: ')'
+  assign wa_brand = settings.brand_name | default: shop.name
+
+  assign wa_message = message
+  if wa_message == blank
+    assign wa_message = settings.whatsapp_message
+  endif
+  if wa_message == blank
+    assign wa_message = 'whatsapp.default_message' | t: brand: wa_brand
+  endif
+
+  # url_encode turns spaces into "+", which WhatsApp shows literally, so swap them for %20.
+  assign wa_text = wa_message | url_encode | replace: '+', '%20'
+-%}
+
+{%- if settings.whatsapp_enabled and wa_number != blank -%}
+  <a
+    href="https://wa.me/{{ wa_number }}?text={{ wa_text }}"
+    {% if class != blank %}
+      class="{{ class }}"
+    {% endif %}
+    target="_blank"
+    rel="noopener"
+    {% if aria_label != blank %}
+      aria-label="{{ aria_label | escape }}. {{ 'accessibility.new_window' | t }}"
+    {% endif %}
+  >
+    {%- if show_icon %}{% render 'icon', icon: 'whatsapp' %}{% endif -%}
+    {%- if label != blank %}<span>{{ label | escape }}</span>{% endif -%}
+  </a>
+{%- endif -%}

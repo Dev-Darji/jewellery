@@ -1,0 +1,27 @@
+/* FAQ: intro on the left, accordion list on the right. */
+
+.faq__grid {
+  display: grid;
+  gap: 2rem;
+}
+
+@media screen and (min-width: 990px) {
+  .faq__grid {
+    grid-template-columns: 5fr 7fr;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .faq__intro {
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
+  }
+}
+
+.faq__intro .section-heading {
+  margin-bottom: 1.75rem;
+}
+
+.faq__list .accordion__content {
+  max-width: 60ch;
+}

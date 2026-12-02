@@ -1,0 +1,69 @@
+{% doc %}
+  Product price with compare-at (sale) price and sold-out state. Always uses Shopify money filters.
+  Without a product it shows a sample price so empty sections still preview well.
+
+  @param {product} [product] - Product to price
+  @param {boolean} [use_variant] - Use the selected or first available variant instead of the product's lowest price
+  @param {string} [class] - Extra CSS classes
+
+  @example
+  {% render 'price', product: product, use_variant: true %}
+{% enddoc %}
+{%- liquid
+  assign on_sale = false
+  assign sold_out = false
+  assign show_from = false
+
+  if product == blank
+    assign price = 4500000
+    assign compare_at = 0
+  elsif use_variant
+    assign target = product.selected_or_first_available_variant
+    assign price = target.price
+    assign compare_at = target.compare_at_price | default: 0
+    unless target.available
+      assign sold_out = true
+    endunless
+  else
+    assign price = product.price
+    assign compare_at = product.compare_at_price | default: 0
+    if product.price_varies
+      assign show_from = true
+    endif
+    unless product.available
+      assign sold_out = true
+    endunless
+  endif
+
+  if compare_at > price
+    assign on_sale = true
+  endif
+
+  assign price_money = price | money
+  if show_from
+    assign price_label = 'products.price.from' | t: price: price_money
+  else
+    assign price_label = price_money
+  endif
+
+  assign price_class = 'price'
+  if on_sale
+    assign price_class = price_class | append: ' price--on-sale'
+  endif
+  if sold_out
+    assign price_class = price_class | append: ' price--sold-out'
+  endif
+  if class != blank
+    assign price_class = price_class | append: ' ' | append: class
+  endif
+-%}
+<div class="{{ price_class }}" data-price>
+  {%- if on_sale -%}
+    <span class="visually-hidden">{{ 'products.price.sale_price' | t }}</span>
+    <span class="price__current">{{ price_label }}</span>
+    <span class="visually-hidden">{{ 'products.price.regular_price' | t }}</span>
+    <s class="price__compare">{{ compare_at | money }}</s>
+  {%- else -%}
+    <span class="price__current">{{ price_label }}</span>
+  {%- endif -%}
+</div>

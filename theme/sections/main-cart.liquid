@@ -1,0 +1,60 @@
+{{ 'component-cart.css' | asset_url | stylesheet_tag }}
+
+<div class="container cart-page" data-cart-page data-section-id="{{ section.id }}">
+  <span
+    hidden
+    data-cart-count-value="{{ cart.item_count }}"
+    data-cart-count-label="{{ 'accessibility.cart_count' | t: count: cart.item_count }}"
+  ></span>
+
+  <header class="page-header">
+    <h1 class="page-header__title">{{ 'cart.title' | t }}</h1>
+  </header>
+
+  {%- if cart.item_count > 0 -%}
+    <form action="{{ routes.cart_url }}" method="post" id="CartForm" class="cart-page__grid" data-cart-root>
+      <div class="cart-page__items">
+        {%- render 'free-shipping' -%}
+        <ul class="cart-page__list" role="list">
+          {%- for item in cart.items -%}
+            {%- render 'cart-line', item: item, line: forloop.index, context: 'page' -%}
+          {%- endfor -%}
+        </ul>
+        <button type="submit" name="update" class="button button--secondary no-js-only">{{ 'cart.update' | t }}</button>
+      </div>
+
+      <aside class="cart-page__summary" aria-labelledby="CartSummaryHeading">
+        <h2 id="CartSummaryHeading" class="cart-page__summary-title">{{ 'cart.summary' | t }}</h2>
+        {%- render 'cart-summary', context: 'page' -%}
+        {%- if section.settings.show_whatsapp -%}
+          {%- assign cart_help_label = 'cart.help' | t -%}
+          {%- render 'whatsapp-link', label: cart_help_label, class: 'link-arrow cart-page__help', show_icon: true -%}
+        {%- endif -%}
+      </aside>
+    </form>
+  {%- else -%}
+    <div class="empty-state">
+      <h2 class="empty-state__title">{{ 'cart.empty.title' | t }}</h2>
+      <p class="empty-state__text">{{ 'cart.empty.text' | t }}</p>
+      <div class="empty-state__actions">
+        <a href="{{ routes.all_products_collection_url }}" class="button">{{ 'cart.empty.shop' | t }}</a>
+        <a href="{{ routes.collections_url }}" class="button button--secondary">{{ 'cart.empty.collections' | t }}</a>
+      </div>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.main_cart.name",
+  "class": "section-main-cart",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_whatsapp",
+      "label": "t:sections.main_cart.settings.show_whatsapp.label",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

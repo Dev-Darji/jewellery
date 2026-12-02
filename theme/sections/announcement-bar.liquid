@@ -1,0 +1,95 @@
+{%- liquid
+  assign announcement_key = section.settings.text | append: section.settings.link | md5 | slice: 0, 10
+-%}
+
+{%- if section.settings.text != blank -%}
+  {%- if section.settings.dismissible -%}
+    {%- comment -%} Hides the bar before paint when the visitor already dismissed this exact message. {%- endcomment -%}
+    {%- style -%}
+      html[data-announcement-dismissed="{{ announcement_key }}"] .announcement-bar--{{ section.id }} { display: none; }
+    {%- endstyle -%}
+  {%- endif -%}
+
+  <div
+    class="announcement-bar announcement-bar--{{ section.settings.style }} announcement-bar--{{ section.id }}"
+    role="region"
+    aria-label="{{ 'accessibility.announcement' | t }}"
+    data-announcement
+    data-announcement-key="{{ announcement_key }}"
+  >
+    <div class="container announcement-bar__inner">
+      <p class="announcement-bar__text">
+        {%- if section.settings.link != blank -%}
+          <a href="{{ section.settings.link }}" class="announcement-bar__link">
+            {{- section.settings.text | escape -}}
+            {%- render 'icon', icon: 'arrow-right' -%}
+          </a>
+        {%- else -%}
+          {{- section.settings.text | escape -}}
+        {%- endif -%}
+      </p>
+
+      {%- if section.settings.dismissible -%}
+        <button type="button" class="announcement-bar__close" data-announcement-dismiss>
+          {%- render 'icon', icon: 'close' -%}
+          <span class="visually-hidden">{{ 'accessibility.dismiss_announcement' | t }}</span>
+        </button>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.announcement_bar.name",
+  "class": "section-announcement",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "t:sections.announcement_bar.settings.text.label",
+      "default": "Free insured delivery across India on orders above ₹25,000"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:sections.announcement_bar.settings.link.label"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:sections.announcement_bar.settings.style.label",
+      "options": [
+        {
+          "value": "dark",
+          "label": "t:sections.announcement_bar.settings.style.options.dark"
+        },
+        {
+          "value": "soft",
+          "label": "t:sections.announcement_bar.settings.style.options.soft"
+        },
+        {
+          "value": "accent",
+          "label": "t:sections.announcement_bar.settings.style.options.accent"
+        }
+      ],
+      "default": "dark"
+    },
+    {
+      "type": "checkbox",
+      "id": "dismissible",
+      "label": "t:sections.announcement_bar.settings.dismissible.label",
+      "info": "t:sections.announcement_bar.settings.dismissible.info",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.announcement_bar.presets.name"
+    }
+  ]
+}
+{% endschema %}

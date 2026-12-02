@@ -1,0 +1,265 @@
+{{ 'component-pages.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'contact-form.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign brand = settings.brand_name | default: shop.name
+  assign phone = settings.store_phone | default: shop.phone
+  assign email = settings.store_email | default: shop.email
+  assign phone_link = phone | remove: ' ' | remove: '-' | remove: '(' | remove: ')'
+  assign page_title = page.title | default: section.settings.heading
+  assign whatsapp_label = 'whatsapp.chat' | t
+  assign error_name = 'contact.errors.name' | t
+  assign error_email = 'contact.errors.email' | t
+  assign error_phone = 'contact.errors.phone' | t
+  assign error_body = 'contact.errors.body' | t
+  assign error_summary = 'contact.errors.summary' | t
+-%}
+
+<div class="container contact">
+  <header class="page-header">
+    {%- render 'breadcrumbs' -%}
+    <h1 class="page-header__title">{{ page_title | escape }}</h1>
+    {%- if page.content != blank -%}
+      <div class="page-header__text rte">{{ page.content }}</div>
+    {%- elsif section.settings.intro != blank -%}
+      <div class="page-header__text rte">{{ section.settings.intro }}</div>
+    {%- endif -%}
+  </header>
+
+  <div class="contact__grid section">
+    <div class="contact__form-wrap">
+      <h2 class="contact__heading">{{ section.settings.form_heading | escape }}</h2>
+
+      {%- form 'contact',
+        id: 'ContactForm',
+        class: 'contact-form',
+        novalidate: 'novalidate',
+        data-contact-form: '',
+        data-loading-form: '',
+        data-error-name: error_name,
+        data-error-email: error_email,
+        data-error-phone: error_phone,
+        data-error-body: error_body,
+        data-error-summary: error_summary
+      -%}
+        <div class="contact-form__status" aria-live="polite" data-contact-status>
+          {%- if form.posted_successfully? -%}
+            <p class="form-message form-message--success" tabindex="-1" data-contact-success>
+              {%- render 'icon', icon: 'check' -%}
+              <span>{{ 'contact.success' | t }}</span>
+            </p>
+          {%- elsif form.errors -%}
+            <div class="form-message form-message--error" tabindex="-1" data-contact-server-error>
+              {%- render 'icon', icon: 'alert' -%}
+              <div>
+                <p>{{ 'contact.errors.heading' | t }}</p>
+                <ul>
+                  {%- for field in form.errors -%}
+                    <li>
+                      {%- if field == 'form' -%}
+                        {{ form.errors.messages[field] }}
+                      {%- else -%}
+                        {{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}
+                      {%- endif -%}
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            </div>
+          {%- endif -%}
+        </div>
+
+        <div class="contact-form__fields">
+          <div class="field">
+            <label class="field__label" for="ContactForm-name">
+              {{- 'contact.fields.name' | t }} <span aria-hidden="true">*</span>
+            </label>
+            <input
+              id="ContactForm-name"
+              class="field__input"
+              type="text"
+              name="contact[name]"
+              value="{{ form.name }}"
+              autocomplete="name"
+              required
+              aria-required="true"
+              data-validate="name"
+            >
+            <p class="field__error" id="ContactForm-name-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="ContactForm-phone">
+              {{- 'contact.fields.phone' | t }} <span aria-hidden="true">*</span>
+            </label>
+            <input
+              id="ContactForm-phone"
+              class="field__input"
+              type="tel"
+              name="contact[phone]"
+              value="{{ form.phone }}"
+              autocomplete="tel"
+              inputmode="tel"
+              placeholder="98765 43210"
+              required
+              aria-required="true"
+              aria-describedby="ContactForm-phone-hint"
+              data-validate="phone"
+            >
+            <p class="field__hint" id="ContactForm-phone-hint">{{ 'contact.fields.phone_hint' | t }}</p>
+            <p class="field__error" id="ContactForm-phone-error" hidden></p>
+          </div>
+
+          <div class="field contact-form__full">
+            <label class="field__label" for="ContactForm-email">
+              {{- 'contact.fields.email' | t }} <span aria-hidden="true">*</span>
+            </label>
+            <input
+              id="ContactForm-email"
+              class="field__input"
+              type="email"
+              name="contact[email]"
+              value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+              autocomplete="email"
+              autocapitalize="off"
+              spellcheck="false"
+              required
+              aria-required="true"
+              data-validate="email"
+            >
+            <p class="field__error" id="ContactForm-email-error" hidden></p>
+          </div>
+
+          <div class="field contact-form__full">
+            <label class="field__label" for="ContactForm-body">
+              {{- 'contact.fields.message' | t }} <span aria-hidden="true">*</span>
+            </label>
+            <textarea
+              id="ContactForm-body"
+              class="field__input"
+              name="contact[body]"
+              rows="6"
+              required
+              aria-required="true"
+              data-validate="body"
+            >{{ form.body }}</textarea>
+            <p class="field__error" id="ContactForm-body-error" hidden></p>
+          </div>
+        </div>
+
+        <button type="submit" class="button contact-form__submit" data-loading-text="{{ 'forms.sending' | t }}">
+          {{- 'contact.submit' | t -}}
+        </button>
+        <p class="contact-form__privacy">{{ 'contact.privacy' | t }}</p>
+      {%- endform -%}
+    </div>
+
+    <aside class="contact__details" aria-labelledby="ContactDetailsHeading">
+      <h2 id="ContactDetailsHeading" class="contact__heading">{{ section.settings.details_heading | escape }}</h2>
+      <ul class="contact__list" role="list">
+        {%- if settings.store_address != blank -%}
+          <li>
+            {%- render 'icon', icon: 'map-pin' -%}
+            <address>{{ settings.store_address | escape | newline_to_br }}</address>
+          </li>
+        {%- elsif shop.address.address1 != blank -%}
+          <li>
+            {%- render 'icon', icon: 'map-pin' -%}
+            <address>{{ shop.address | format_address }}</address>
+          </li>
+        {%- endif -%}
+        {%- if phone != blank -%}
+          <li>
+            {%- render 'icon', icon: 'phone' -%}
+            <a href="tel:{{ phone_link }}">{{ phone | escape }}</a>
+          </li>
+        {%- endif -%}
+        {%- if email != blank -%}
+          <li>
+            {%- render 'icon', icon: 'mail' -%}
+            <a href="mailto:{{ email }}">{{ email | escape }}</a>
+          </li>
+        {%- endif -%}
+        {%- if settings.opening_hours != blank -%}
+          <li>
+            {%- render 'icon', icon: 'clock' -%}
+            <span>{{ settings.opening_hours | escape }}</span>
+          </li>
+        {%- endif -%}
+      </ul>
+
+      {%- render 'whatsapp-link', label: whatsapp_label, class: 'button button--secondary contact__whatsapp', show_icon: true -%}
+
+      {%- if section.settings.map_query != blank -%}
+        <div class="contact__map media media--landscape">
+          <iframe
+            src="https://www.google.com/maps?q={{ section.settings.map_query | url_encode }}&output=embed"
+            title="{{ 'contact.map_title' | t: brand: brand }}"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen
+          ></iframe>
+        </div>
+      {%- endif -%}
+    </aside>
+  </div>
+</div>
+
+{%- render 'json-ld-local-business', opening_hours: section.settings.opening_hours_schema, price_range: section.settings.price_range -%}
+
+{% schema %}
+{
+  "name": "t:sections.main_contact_form.name",
+  "class": "section-main-contact-form",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.common.heading.label",
+      "info": "t:sections.main_contact_form.settings.heading.info",
+      "default": "Contact us"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "t:sections.main_contact_form.settings.intro.label",
+      "default": "<p>Questions about a design, sizing or a custom piece? Write to us and we'll reply within one working day.</p>"
+    },
+    {
+      "type": "text",
+      "id": "form_heading",
+      "label": "t:sections.main_contact_form.settings.form_heading.label",
+      "default": "Send us a message"
+    },
+    {
+      "type": "text",
+      "id": "details_heading",
+      "label": "t:sections.main_contact_form.settings.details_heading.label",
+      "default": "Visit our store"
+    },
+    {
+      "type": "text",
+      "id": "map_query",
+      "label": "t:sections.main_contact_form.settings.map_query.label",
+      "info": "t:sections.main_contact_form.settings.map_query.info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.main_contact_form.settings.header_seo.content"
+    },
+    {
+      "type": "text",
+      "id": "opening_hours_schema",
+      "label": "t:sections.main_contact_form.settings.opening_hours_schema.label",
+      "info": "t:sections.main_contact_form.settings.opening_hours_schema.info",
+      "default": "Mo-Sa 11:00-20:00"
+    },
+    {
+      "type": "text",
+      "id": "price_range",
+      "label": "t:sections.main_contact_form.settings.price_range.label",
+      "default": "₹₹₹"
+    }
+  ]
+}
+{% endschema %}

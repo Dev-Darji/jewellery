@@ -1,0 +1,83 @@
+{{ 'component-pages.css' | asset_url | stylesheet_tag }}
+
+<div class="container customer customer--narrow">
+  <header class="page-header">
+    <h1 class="page-header__title">{{ 'customer.register.title' | t }}</h1>
+    <p class="page-header__text">{{ 'customer.register.text' | t }}</p>
+  </header>
+
+  {%- form 'create_customer', novalidate: 'novalidate' -%}
+    {%- render 'form-errors', errors: form.errors -%}
+    <div class="customer__fields">
+      <div class="field">
+        <label class="field__label" for="RegisterFirstName">{{ 'customer.fields.first_name' | t }}</label>
+        <input
+          id="RegisterFirstName"
+          class="field__input"
+          type="text"
+          name="customer[first_name]"
+          value="{{ form.first_name | escape }}"
+          autocomplete="given-name"
+        >
+      </div>
+      <div class="field">
+        <label class="field__label" for="RegisterLastName">{{ 'customer.fields.last_name' | t }}</label>
+        <input
+          id="RegisterLastName"
+          class="field__input"
+          type="text"
+          name="customer[last_name]"
+          value="{{ form.last_name | escape }}"
+          autocomplete="family-name"
+        >
+      </div>
+      <div class="field">
+        <label class="field__label" for="RegisterEmail">{{ 'customer.fields.email' | t }}</label>
+        <input
+          id="RegisterEmail"
+          class="field__input"
+          type="email"
+          name="customer[email]"
+          value="{{ form.email | escape }}"
+          autocomplete="email"
+          autocapitalize="off"
+          spellcheck="false"
+          required
+          {% if form.errors contains 'email' %}
+            aria-invalid="true"
+          {% endif %}
+        >
+      </div>
+      <div class="field">
+        <label class="field__label" for="RegisterPassword">{{ 'customer.fields.password' | t }}</label>
+        <input
+          id="RegisterPassword"
+          class="field__input"
+          type="password"
+          name="customer[password]"
+          autocomplete="new-password"
+          required
+          {% if form.errors contains 'password' %}
+            aria-invalid="true"
+          {% endif %}
+        >
+      </div>
+      <div class="field field--checkbox">
+        <input id="RegisterMarketing" type="checkbox" name="customer[accepts_marketing]" value="true">
+        <label for="RegisterMarketing">{{ 'customer.register.marketing' | t }}</label>
+      </div>
+    </div>
+    <div class="customer__actions">
+      <button type="submit" class="button">{{ 'customer.register.submit' | t }}</button>
+      <a href="{{ routes.account_login_url }}" class="customer__link">{{ 'customer.register.have_account' | t }}</a>
+    </div>
+  {%- endform -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.customers.register",
+  "class": "section-main-register",
+  "settings": []
+}
+{% endschema %}

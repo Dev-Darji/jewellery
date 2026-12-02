@@ -1,0 +1,47 @@
+/* Brand promises: four quiet columns with thin-line icons. */
+
+.brand-promises__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem var(--grid-gap);
+}
+
+@media screen and (min-width: 990px) {
+  .brand-promises__list {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .brand-promise {
+    padding-inline: 2rem;
+  }
+
+  .brand-promise + .brand-promise {
+    border-left: var(--border);
+  }
+}
+
+.brand-promise {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.brand-promise__icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--color-accent-hover);
+}
+
+.brand-promise__title {
+  margin-top: 1.25rem;
+  font-size: var(--fs-h4);
+}
+
+.brand-promise__text {
+  max-width: 30ch;
+  margin-top: 0.5rem;
+  color: var(--color-text-muted);
+  font-size: var(--fs-small);
+}

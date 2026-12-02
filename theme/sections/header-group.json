@@ -1,0 +1,25 @@
+{
+  "type": "header",
+  "name": "Header group",
+  "sections": {
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "settings": {
+        "text": "Free insured delivery across India on orders above ₹25,000",
+        "style": "dark",
+        "dismissible": true
+      }
+    },
+    "header": {
+      "type": "header",
+      "settings": {
+        "menu": "main-menu",
+        "sticky": true,
+        "transparent_on_home": true,
+        "show_account": true,
+        "show_whatsapp": true
+      }
+    }
+  },
+  "order": ["announcement-bar", "header"]
+}

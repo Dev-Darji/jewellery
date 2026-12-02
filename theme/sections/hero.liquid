@@ -1,0 +1,265 @@
+{{ 'section-hero.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign has_image = false
+  if section.settings.image != blank or section.settings.video != blank
+    assign has_image = true
+  endif
+
+  # The first section on a page holds the page's h1 and loads its image with high priority (LCP).
+  assign is_first = false
+  if section.index == 1
+    assign is_first = true
+  endif
+
+  if is_first
+    assign heading_tag = 'h1'
+    assign image_loading = 'eager'
+    assign image_priority = 'high'
+  else
+    assign heading_tag = 'h2'
+    assign image_loading = 'lazy'
+    assign image_priority = 'auto'
+  endif
+
+  if has_image
+    assign header_tone = 'light'
+    assign primary_button_class = 'button button--solid-light'
+    assign secondary_button_class = 'button button--light'
+  else
+    assign header_tone = 'dark'
+    assign primary_button_class = 'button'
+    assign secondary_button_class = 'button button--secondary'
+  endif
+
+  assign overlay = section.settings.overlay_opacity | divided_by: 100.0
+  assign image_alt = section.settings.image.alt | default: section.settings.heading
+-%}
+
+<section
+  class="hero hero--{{ section.settings.height }} hero--{{ section.settings.text_position }}{% if has_image %} hero--has-image{% endif %}"
+  style="--overlay-opacity: {{ overlay }};"
+  data-header-overlay="{{ header_tone }}"
+  {% if section.settings.heading != blank %}
+    aria-labelledby="HeroHeading-{{ section.id }}"
+  {% endif %}
+>
+  <div class="hero__media">
+    {%- if section.settings.video != blank -%}
+      {{
+        section.settings.video
+        | video_tag:
+          autoplay: true,
+          loop: true,
+          muted: true,
+          playsinline: true,
+          controls: false,
+          preload: 'metadata',
+          image_size: '1920x',
+          class: 'hero__image hero__video'
+      }}
+      <div class="hero__overlay" aria-hidden="true"></div>
+    {%- elsif has_image -%}
+      {{
+        section.settings.image
+        | image_url: width: 3200
+        | image_tag:
+          widths: '600, 900, 1200, 1500, 1800, 2200, 2600, 3200',
+          sizes: '100vw',
+          loading: image_loading,
+          fetchpriority: image_priority,
+          alt: image_alt,
+          class: 'hero__image'
+      }}
+      <div class="hero__overlay" aria-hidden="true"></div>
+    {%- else -%}
+      {{ 'lifestyle-2' | placeholder_svg_tag: 'placeholder-svg hero__placeholder' }}
+    {%- endif -%}
+  </div>
+
+  <div class="container hero__container">
+    <div class="hero__content">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="eyebrow eyebrow--rule hero__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <{{ heading_tag }} id="HeroHeading-{{ section.id }}" class="hero__heading h0">
+          {{- section.settings.heading | escape -}}
+        </{{ heading_tag }}>
+      {%- endif -%}
+
+      {%- if section.settings.text != blank -%}
+        <p class="hero__text">{{ section.settings.text | escape }}</p>
+      {%- endif -%}
+
+      {%- liquid
+        assign show_button_1 = false
+        if section.settings.button_label_1 != blank and section.settings.button_link_1 != blank
+          assign show_button_1 = true
+        endif
+        assign show_button_2 = false
+        if section.settings.button_label_2 != blank
+          if section.settings.button_2_whatsapp or section.settings.button_link_2 != blank
+            assign show_button_2 = true
+          endif
+        endif
+      -%}
+      {%- if show_button_1 or show_button_2 -%}
+        <div class="hero__buttons">
+          {%- if show_button_1 -%}
+            <a href="{{ section.settings.button_link_1 }}" class="{{ primary_button_class }}">
+              {{- section.settings.button_label_1 | escape -}}
+            </a>
+          {%- endif -%}
+          {%- if show_button_2 -%}
+            {%- if section.settings.button_2_whatsapp -%}
+              {%- render 'whatsapp-link',
+                label: section.settings.button_label_2,
+                class: secondary_button_class,
+                show_icon: true
+              -%}
+            {%- else -%}
+              <a href="{{ section.settings.button_link_2 }}" class="{{ secondary_button_class }}">
+                {{- section.settings.button_label_2 | escape -}}
+              </a>
+            {%- endif -%}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.hero.name",
+  "class": "section-hero",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.hero.settings.image.label",
+      "info": "t:sections.hero.settings.image.info"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "t:sections.hero.settings.video.label",
+      "info": "t:sections.hero.settings.video.info"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 70,
+      "step": 5,
+      "unit": "%",
+      "label": "t:sections.hero.settings.overlay_opacity.label",
+      "info": "t:sections.hero.settings.overlay_opacity.info",
+      "default": 25
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "t:sections.hero.settings.height.label",
+      "options": [
+        {
+          "value": "medium",
+          "label": "t:sections.hero.settings.height.options.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:sections.hero.settings.height.options.large"
+        },
+        {
+          "value": "full",
+          "label": "t:sections.hero.settings.height.options.full"
+        }
+      ],
+      "default": "large"
+    },
+    {
+      "type": "select",
+      "id": "text_position",
+      "label": "t:sections.hero.settings.text_position.label",
+      "options": [
+        {
+          "value": "center",
+          "label": "t:sections.hero.settings.text_position.options.center"
+        },
+        {
+          "value": "left",
+          "label": "t:sections.hero.settings.text_position.options.left"
+        },
+        {
+          "value": "bottom-left",
+          "label": "t:sections.hero.settings.text_position.options.bottom_left"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.hero.settings.header_content.content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.hero.settings.eyebrow.label",
+      "default": "BIS Hallmarked gold and certified diamonds"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.hero.settings.heading.label",
+      "default": "Made to be worn for a lifetime"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "t:sections.hero.settings.text.label",
+      "default": "Handcrafted 22K and 18K gold jewellery for weddings, festivals and the everyday moments in between."
+    },
+    {
+      "type": "header",
+      "content": "t:sections.hero.settings.header_buttons.content"
+    },
+    {
+      "type": "text",
+      "id": "button_label_1",
+      "label": "t:sections.hero.settings.button_label_1.label",
+      "default": "Explore the collection"
+    },
+    {
+      "type": "url",
+      "id": "button_link_1",
+      "label": "t:sections.hero.settings.button_link_1.label",
+      "default": "/collections/all"
+    },
+    {
+      "type": "text",
+      "id": "button_label_2",
+      "label": "t:sections.hero.settings.button_label_2.label",
+      "default": "Enquire on WhatsApp"
+    },
+    {
+      "type": "checkbox",
+      "id": "button_2_whatsapp",
+      "label": "t:sections.hero.settings.button_2_whatsapp.label",
+      "info": "t:sections.hero.settings.button_2_whatsapp.info",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "button_link_2",
+      "label": "t:sections.hero.settings.button_link_2.label"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.hero.presets.name"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,37 @@
+{% doc %}
+  Free shipping progress bar, shown when Theme settings > Cart > Show free shipping progress is on.
+  The threshold is set in rupees; Shopify prices are in paise, hence the multiplication.
+
+  @example
+  {% render 'free-shipping' %}
+{% enddoc %}
+{%- if settings.cart_free_shipping and settings.cart_free_shipping_threshold > 0 -%}
+  {%- liquid
+    assign threshold = settings.cart_free_shipping_threshold | times: 100
+    assign remaining = threshold | minus: cart.total_price
+    assign progress = cart.total_price | times: 100 | divided_by: threshold
+    if progress > 100
+      assign progress = 100
+    endif
+    assign remaining_money = remaining | money
+  -%}
+  <div class="free-shipping">
+    <p class="free-shipping__text">
+      {%- if remaining > 0 -%}
+        {{ 'cart.free_shipping.remaining' | t: amount: remaining_money }}
+      {%- else -%}
+        {{ 'cart.free_shipping.unlocked' | t }}
+      {%- endif -%}
+    </p>
+    <div
+      class="free-shipping__bar"
+      role="progressbar"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="{{ progress }}"
+      aria-label="{{ 'cart.free_shipping.label' | t }}"
+    >
+      <span style="width: {{ progress }}%;"></span>
+    </div>
+  </div>
+{%- endif -%}

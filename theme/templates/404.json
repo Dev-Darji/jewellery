@@ -1,0 +1,12 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-404",
+      "settings": {
+        "heading": "This page can't be found",
+        "text": "<p>The link may be old or the piece may have found its owner. Search below or browse a collection.</p>"
+      }
+    }
+  },
+  "order": ["main"]
+}

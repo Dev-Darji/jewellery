@@ -1,0 +1,39 @@
+{% doc %}
+  Consistent section heading: eyebrow, title, intro text and an optional link.
+
+  @param {string} [eyebrow] - Small uppercase line above the title
+  @param {string} [heading] - Title text (plain text, escaped here)
+  @param {string} [text] - Intro text, may contain rich text HTML
+  @param {string} [align] - left or center (default center)
+  @param {string} [tag] - Heading tag, h1 to h3 (default h2)
+  @param {string} [link_label] - Link text, e.g. "View all"
+  @param {string} [link_url] - Link URL
+
+  @example
+  {% render 'section-heading', eyebrow: 'Collections', heading: 'Shop by category', link_label: 'View all', link_url: '/collections' %}
+{% enddoc %}
+{%- liquid
+  assign heading_align = align | default: 'center'
+  assign heading_tag = tag | default: 'h2'
+-%}
+{%- if eyebrow != blank or heading != blank or text != blank -%}
+  <div class="section-heading section-heading--{{ heading_align }}">
+    <div class="section-heading__main">
+      {%- if eyebrow != blank -%}
+        <p class="eyebrow eyebrow--rule">{{ eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if heading != blank -%}
+        <{{ heading_tag }} class="section-heading__title h2">{{ heading | escape }}</{{ heading_tag }}>
+      {%- endif -%}
+      {%- if text != blank -%}
+        <div class="section-heading__text rte">{{ text }}</div>
+      {%- endif -%}
+    </div>
+    {%- if link_label != blank and link_url != blank -%}
+      <a href="{{ link_url }}" class="link-arrow section-heading__link">
+        {{- link_label | escape -}}
+        {%- render 'icon', icon: 'arrow-right' -%}
+      </a>
+    {%- endif -%}
+  </div>
+{%- endif -%}

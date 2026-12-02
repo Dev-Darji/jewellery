@@ -1,0 +1,38 @@
+{% doc %}
+  Icon links to the social profiles set in Theme settings > Social media.
+  Outputs nothing when no profile is set.
+
+  @param {string} [class] - Extra CSS classes for the list
+
+  @example
+  {% render 'social-links', class: 'footer__social' %}
+{% enddoc %}
+{%- liquid
+  assign networks = 'instagram,facebook,youtube,pinterest' | split: ','
+  assign has_any = false
+  for network in networks
+    assign setting_key = 'social_' | append: network
+    if settings[setting_key] != blank
+      assign has_any = true
+    endif
+  endfor
+-%}
+{%- if has_any -%}
+  <ul class="social-links{% if class != blank %} {{ class }}{% endif %}" role="list">
+    {%- for network in networks -%}
+      {%- liquid
+        assign setting_key = 'social_' | append: network
+        assign profile_url = settings[setting_key]
+        assign network_key = 'general.social.' | append: network
+      -%}
+      {%- if profile_url != blank -%}
+        <li>
+          <a href="{{ profile_url | escape }}" class="icon-button" target="_blank" rel="noopener">
+            {%- render 'icon', icon: network -%}
+            <span class="visually-hidden">{{ network_key | t }}. {{ 'accessibility.new_window' | t }}</span>
+          </a>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+{%- endif -%}

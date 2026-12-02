@@ -1,0 +1,394 @@
+{{ 'section-header.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'predictive-search.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign brand = settings.brand_name | default: shop.name
+  assign menu = section.settings.menu
+
+  # Transparent mode is only requested here; CSS applies it when the first section on the page is a hero.
+  assign is_overlay = false
+  if template.name == 'index' and section.settings.transparent_on_home
+    assign is_overlay = true
+  endif
+
+  assign header_class = 'header'
+  if section.settings.sticky
+    assign header_class = header_class | append: ' header--sticky'
+  endif
+  if is_overlay
+    assign header_class = header_class | append: ' header--overlay'
+  endif
+
+  assign logo_sizes = settings.logo_width | append: 'px'
+  if settings.logo != blank
+    assign logo_height = settings.logo_width | divided_by: settings.logo.aspect_ratio | round
+  endif
+
+  assign show_account = false
+  if section.settings.show_account and shop.customer_accounts_enabled
+    assign show_account = true
+  endif
+
+  if customer
+    assign account_label = 'header.account' | t
+  else
+    assign account_label = 'header.log_in' | t
+  endif
+
+  assign whatsapp_label = 'header.whatsapp' | t
+  assign menu_label = 'header.main_menu' | t
+-%}
+
+<header class="{{ header_class }}" data-header>
+  <div class="container">
+    <div class="header__inner">
+      <div class="header__start">
+        <button
+          type="button"
+          class="icon-button header__menu-toggle"
+          aria-controls="MenuDrawer"
+          aria-expanded="false"
+          data-drawer-open
+        >
+          {%- render 'icon', icon: 'menu' -%}
+          <span class="visually-hidden">{{ 'accessibility.open_menu' | t }}</span>
+        </button>
+        <button
+          type="button"
+          class="icon-button"
+          aria-controls="SearchDrawer"
+          aria-expanded="false"
+          data-drawer-open
+        >
+          {%- render 'icon', icon: 'search' -%}
+          <span class="visually-hidden">{{ 'search.open' | t }}</span>
+        </button>
+      </div>
+
+      <div class="header__logo">
+        <a href="{{ routes.root_url }}" class="header__logo-link">
+          {%- if settings.logo != blank -%}
+            {{
+              settings.logo
+              | image_url: width: 600
+              | image_tag:
+                widths: '120, 180, 240, 300, 360, 450, 600',
+                sizes: logo_sizes,
+                width: settings.logo_width,
+                height: logo_height,
+                loading: 'eager',
+                alt: brand,
+                class: 'header__logo-image header__logo-image--default'
+            }}
+            {%- if is_overlay and section.settings.logo_overlay != blank -%}
+              {{
+                section.settings.logo_overlay
+                | image_url: width: 600
+                | image_tag:
+                  widths: '120, 180, 240, 300, 360, 450, 600',
+                  sizes: logo_sizes,
+                  width: settings.logo_width,
+                  height: logo_height,
+                  loading: 'eager',
+                  alt: '',
+                  class: 'header__logo-image header__logo-image--overlay'
+              }}
+            {%- endif -%}
+          {%- else -%}
+            <span class="header__brand">{{ brand | escape }}</span>
+          {%- endif -%}
+        </a>
+      </div>
+
+      <div class="header__end">
+        {%- if show_account -%}
+          <a href="{{ routes.account_url }}" class="icon-button header__account">
+            {%- render 'icon', icon: 'account' -%}
+            <span class="visually-hidden">{{ account_label }}</span>
+          </a>
+        {%- endif -%}
+
+        {%- if section.settings.show_whatsapp -%}
+          {%- render 'whatsapp-link', class: 'icon-button header__whatsapp', show_icon: true, aria_label: whatsapp_label -%}
+        {%- endif -%}
+
+        <a
+          href="{{ routes.cart_url }}"
+          class="icon-button header__cart"
+          id="HeaderCart"
+          {% if settings.cart_type == 'drawer' and template.name != 'cart' %}
+            aria-controls="CartDrawer" aria-expanded="false" data-drawer-open
+          {% endif %}
+        >
+          {%- render 'icon', icon: 'bag' -%}
+          <span class="visually-hidden">
+            {{- 'header.cart' | t }}, <span data-cart-count-label>{{ 'accessibility.cart_count' | t: count: cart.item_count }}</span>
+          </span>
+          <span class="cart-count" data-cart-count aria-hidden="true" {% if cart.item_count == 0 %}hidden{% endif %}>
+            {%- if cart.item_count < 100 -%}{{ cart.item_count }}{%- else -%}99+{%- endif -%}
+          </span>
+        </a>
+      </div>
+    </div>
+
+    {%- if menu.links.size > 0 -%}
+      <nav class="header__nav" aria-label="{{ menu_label }}">
+        <ul class="nav" role="list">
+          {%- for link in menu.links -%}
+            {%- liquid
+              assign is_mega = false
+              for child in link.links
+                if child.links.size > 0
+                  assign is_mega = true
+                  break
+                endif
+              endfor
+              assign link_title = link.title | escape
+            -%}
+            <li class="nav__item{% if link.links.size > 0 %} nav__item--has-children{% endif %}{% if is_mega %} nav__item--mega{% endif %}">
+              {%- if link.links.size > 0 -%}
+                <button
+                  type="button"
+                  class="nav__link"
+                  aria-expanded="false"
+                  aria-controls="HeaderSubmenu-{{ forloop.index }}"
+                  data-submenu-toggle
+                >
+                  {{- link_title -}}
+                  {%- render 'icon', icon: 'chevron-down' -%}
+                </button>
+                <div class="submenu{% if is_mega %} submenu--mega{% endif %}" id="HeaderSubmenu-{{ forloop.index }}">
+                  <div class="submenu__inner{% if is_mega %} container{% endif %}">
+                    {%- if is_mega -%}
+                      <ul class="mega" role="list">
+                        {%- for child in link.links -%}
+                          <li class="mega__column">
+                            <a href="{{ child.url }}" class="mega__heading"{% if child.current %} aria-current="page"{% endif %}>
+                              {{- child.title | escape -}}
+                            </a>
+                            {%- if child.links.size > 0 -%}
+                              <ul class="submenu__list" role="list">
+                                {%- for grandchild in child.links -%}
+                                  <li>
+                                    <a href="{{ grandchild.url }}"{% if grandchild.current %} aria-current="page"{% endif %}>
+                                      {{- grandchild.title | escape -}}
+                                    </a>
+                                  </li>
+                                {%- endfor -%}
+                              </ul>
+                            {%- endif -%}
+                          </li>
+                        {%- endfor -%}
+                      </ul>
+                    {%- else -%}
+                      <ul class="submenu__list" role="list">
+                        {%- for child in link.links -%}
+                          <li>
+                            <a href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>
+                              {{- child.title | escape -}}
+                            </a>
+                          </li>
+                        {%- endfor -%}
+                      </ul>
+                    {%- endif -%}
+                    <a href="{{ link.url }}" class="link-arrow submenu__all">
+                      {{- 'header.view_all' | t: title: link_title -}}
+                      {%- render 'icon', icon: 'arrow-right' -%}
+                    </a>
+                  </div>
+                </div>
+              {%- else -%}
+                <a href="{{ link.url }}" class="nav__link"{% if link.current %} aria-current="page"{% endif %}>
+                  {{- link_title -}}
+                </a>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+  </div>
+
+  <div class="drawer drawer--left menu-drawer" id="MenuDrawer" data-drawer hidden>
+    <div class="drawer__overlay" data-drawer-close></div>
+    <div
+      class="drawer__panel"
+      role="dialog"
+      aria-modal="true"
+      aria-label="{{ 'accessibility.menu' | t }}"
+      tabindex="-1"
+      data-drawer-panel
+    >
+      <div class="drawer__header">
+        <span class="drawer__title">{{ 'accessibility.menu' | t }}</span>
+        <button type="button" class="icon-button" data-drawer-close>
+          {%- render 'icon', icon: 'close' -%}
+          <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
+        </button>
+      </div>
+
+      <nav class="drawer__body" aria-label="{{ menu_label }}">
+        <ul class="menu-drawer__list" role="list">
+          {%- for link in menu.links -%}
+            {%- assign link_title = link.title | escape -%}
+            <li>
+              {%- if link.links.size > 0 -%}
+                <details class="menu-drawer__details">
+                  <summary class="menu-drawer__link">
+                    {{- link_title -}}
+                    {%- render 'icon', icon: 'plus' -%}
+                  </summary>
+                  <ul class="menu-drawer__sublist" role="list">
+                    {%- for child in link.links -%}
+                      <li>
+                        <a href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>
+                          {{- child.title | escape -}}
+                        </a>
+                        {%- if child.links.size > 0 -%}
+                          <ul class="menu-drawer__sublist menu-drawer__sublist--nested" role="list">
+                            {%- for grandchild in child.links -%}
+                              <li>
+                                <a href="{{ grandchild.url }}"{% if grandchild.current %} aria-current="page"{% endif %}>
+                                  {{- grandchild.title | escape -}}
+                                </a>
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+                        {%- endif -%}
+                      </li>
+                    {%- endfor -%}
+                    <li>
+                      <a href="{{ link.url }}" class="link-arrow">
+                        {{- 'header.view_all' | t: title: link_title -}}
+                        {%- render 'icon', icon: 'arrow-right' -%}
+                      </a>
+                    </li>
+                  </ul>
+                </details>
+              {%- else -%}
+                <a href="{{ link.url }}" class="menu-drawer__link"{% if link.current %} aria-current="page"{% endif %}>
+                  {{- link_title -}}
+                </a>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+
+      <div class="drawer__footer menu-drawer__footer">
+        {%- if show_account -%}
+          <a href="{{ routes.account_url }}" class="menu-drawer__utility">
+            {%- render 'icon', icon: 'account' -%}
+            <span>{{ account_label }}</span>
+          </a>
+        {%- endif -%}
+        {%- if section.settings.show_whatsapp -%}
+          {%- render 'whatsapp-link', class: 'menu-drawer__utility', show_icon: true, label: whatsapp_label -%}
+        {%- endif -%}
+        {%- render 'social-links', class: 'menu-drawer__social' -%}
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer drawer--top search-drawer" id="SearchDrawer" data-drawer hidden>
+    <div class="drawer__overlay" data-drawer-close></div>
+    <div
+      class="drawer__panel"
+      role="dialog"
+      aria-modal="true"
+      aria-label="{{ 'search.label' | t }}"
+      tabindex="-1"
+      data-drawer-panel
+    >
+      <div class="container search-drawer__inner">
+        <form action="{{ routes.search_url }}" method="get" role="search" class="search-form" data-predictive-search>
+          <label for="HeaderSearchInput" class="visually-hidden">{{ 'search.label' | t }}</label>
+          {%- render 'icon', icon: 'search', class: 'search-form__icon' -%}
+          <input
+            id="HeaderSearchInput"
+            class="search-form__input"
+            type="search"
+            name="q"
+            value="{{ search.terms | escape }}"
+            placeholder="{{ 'search.placeholder' | t }}"
+            autocomplete="off"
+            aria-controls="PredictiveSearchResults"
+            aria-describedby="PredictiveSearchHint"
+            data-drawer-autofocus
+            data-predictive-input
+          >
+          <input type="hidden" name="options[prefix]" value="last">
+          <button type="submit" class="button search-form__submit">{{ 'search.submit' | t }}</button>
+        </form>
+        <button type="button" class="icon-button search-drawer__close" data-drawer-close>
+          {%- render 'icon', icon: 'close' -%}
+          <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
+        </button>
+      </div>
+      <p id="PredictiveSearchHint" class="visually-hidden">{{ 'search.predictive.hint' | t }}</p>
+      <div class="container">
+        <div id="PredictiveSearchResults" class="predictive-search" data-predictive-results hidden></div>
+        <p class="visually-hidden" aria-live="polite" data-predictive-status></p>
+      </div>
+    </div>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "t:sections.header.name",
+  "class": "section-header",
+  "enabled_on": {
+    "groups": ["header"]
+  },
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "t:sections.header.settings.menu.label",
+      "info": "t:sections.header.settings.menu.info",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "t:sections.header.settings.sticky.label",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.settings.header_home.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "transparent_on_home",
+      "label": "t:sections.header.settings.transparent_on_home.label",
+      "info": "t:sections.header.settings.transparent_on_home.info",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_overlay",
+      "label": "t:sections.header.settings.logo_overlay.label",
+      "info": "t:sections.header.settings.logo_overlay.info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.header.settings.header_icons.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "t:sections.header.settings.show_account.label",
+      "info": "t:sections.header.settings.show_account.info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_whatsapp",
+      "label": "t:sections.header.settings.show_whatsapp.label",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

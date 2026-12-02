@@ -1,0 +1,499 @@
+{{ 'section-product.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign brand = settings.brand_name | default: shop.name
+  assign current_variant = product.selected_or_first_available_variant
+  assign form_id = 'ProductForm-' | append: section.id
+  assign product_title = 'products.card.placeholder_title' | t
+  if product.title != blank
+    assign product_title = product.title
+  endif
+
+  assign media_count = product.media.size
+  assign image_count = 0
+  for media in product.media
+    if media.media_type == 'image'
+      assign image_count = image_count | plus: 1
+    endif
+  endfor
+
+  assign enquire_label = 'whatsapp.enquire' | t
+  if product != blank
+    assign wa_price = current_variant.price | money | strip_html
+    assign wa_url = request.origin | append: current_variant.url
+    if current_variant == blank
+      assign wa_url = request.origin | append: product.url
+    endif
+    assign wa_message = 'whatsapp.product_message' | t: brand: brand, title: product.title, price: wa_price, url: wa_url
+  endif
+-%}
+
+<div
+  class="container product"
+  data-product
+  data-section-id="{{ section.id }}"
+  data-product-url="{{ product.url }}"
+  data-cart-type="{{ settings.cart_type }}"
+>
+  {%- render 'breadcrumbs' -%}
+
+  <div class="product__grid">
+    {%- comment -%} Gallery {%- endcomment -%}
+    <div class="product__media">
+      <div class="gallery" data-gallery>
+        <ul class="gallery__track" role="list" aria-label="{{ 'products.gallery.label' | t }}" data-gallery-track>
+          {%- if media_count > 0 -%}
+            {%- assign image_index = 0 -%}
+            {%- for media in product.media -%}
+              {%- liquid
+                assign media_alt = media.alt | default: product.title
+                if forloop.first
+                  assign media_loading = 'eager'
+                  assign media_priority = 'high'
+                else
+                  assign media_loading = 'lazy'
+                  assign media_priority = 'auto'
+                endif
+              -%}
+              <li class="gallery__slide" data-gallery-slide data-media-id="{{ media.id }}">
+                {%- case media.media_type -%}
+                  {%- when 'image' -%}
+                    <button
+                      type="button"
+                      class="gallery__zoom media media--portrait"
+                      data-lightbox-open="{{ image_index }}"
+                      aria-label="{{ 'products.gallery.open_lightbox' | t: index: forloop.index }}"
+                    >
+                      {{
+                        media
+                        | image_url: width: 1600
+                        | image_tag:
+                          widths: '450, 600, 750, 900, 1100, 1300, 1600',
+                          sizes: '(min-width: 1200px) 660px, (min-width: 990px) 55vw, 100vw',
+                          loading: media_loading,
+                          fetchpriority: media_priority,
+                          alt: media_alt
+                      }}
+                    </button>
+                    {%- assign image_index = image_index | plus: 1 -%}
+                  {%- when 'video' -%}
+                    <div class="media media--portrait">
+                      {{ media | video_tag: controls: true, preload: 'none', playsinline: true, image_size: '1100x' }}
+                    </div>
+                  {%- when 'external_video' -%}
+                    <div class="media media--portrait gallery__external">
+                      {{ media | external_video_tag }}
+                    </div>
+                  {%- when 'model' -%}
+                    <div class="media media--portrait">
+                      {{ media | model_viewer_tag }}
+                    </div>
+                {%- endcase -%}
+              </li>
+            {%- endfor -%}
+          {%- else -%}
+            <li class="gallery__slide">
+              <div class="media media--portrait">
+                {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+              </div>
+            </li>
+          {%- endif -%}
+        </ul>
+
+        {%- if media_count > 1 -%}
+          <ul class="gallery__thumbs" role="list" aria-label="{{ 'products.gallery.thumbnails' | t }}">
+            {%- for media in product.media -%}
+              <li>
+                <button
+                  type="button"
+                  class="gallery__thumb media media--portrait"
+                  data-gallery-thumb="{{ forloop.index0 }}"
+                  aria-label="{{ 'products.gallery.show' | t: index: forloop.index }}"
+                  {% if forloop.first %}
+                    aria-current="true"
+                  {% endif %}
+                >
+                  {{
+                    media.preview_image
+                    | image_url: width: 240
+                    | image_tag: widths: '120, 180, 240', sizes: '80px', loading: 'lazy', alt: ''
+                  }}
+                </button>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- comment -%} Product information {%- endcomment -%}
+    <div class="product__info">
+      <div class="product__info-inner">
+        {%- if section.settings.show_eyebrow and product.type != blank -%}
+          <p class="eyebrow">{{ product.type | escape }}</p>
+        {%- endif -%}
+        <h1 class="product__title">{{ product_title | escape }}</h1>
+
+        <div class="product__price" data-product-price>
+          {%- render 'price', product: product, use_variant: true, class: 'price--large' -%}
+          {%- if cart.taxes_included -%}
+            <p class="product__note">{{ 'products.tax_included' | t }}</p>
+          {%- endif -%}
+        </div>
+
+        {%- if product.metafields.custom.purity != blank -%}
+          <p class="product__purity">
+            {%- render 'icon', icon: 'hallmark' -%}
+            <span>{{ product.metafields.custom.purity | escape }}</span>
+          </p>
+        {%- endif -%}
+
+        {%- if product != blank -%}
+          {%- form 'product', product, id: form_id, class: 'product-form', novalidate: 'novalidate', data-product-form: '' -%}
+            <input
+              type="hidden"
+              name="id"
+              value="{{ current_variant.id }}"
+              data-variant-id
+              {% if current_variant == blank %}
+                disabled
+              {% endif %}
+            >
+
+            {%- unless product.has_only_default_variant -%}
+              <div class="variant-picker" data-variant-picker>
+                {%- for option in product.options_with_values -%}
+                  {%- assign option_index = forloop.index0 -%}
+                  {%- if section.settings.picker_type == 'buttons' and option.values.size <= 12 -%}
+                    <fieldset class="variant-picker__option" data-option-group>
+                      <legend class="variant-picker__label">
+                        {{- option.name | escape }}:
+                        <span class="variant-picker__selected">{{ option.selected_value | escape }}</span>
+                      </legend>
+                      <div class="variant-picker__buttons">
+                        {%- for value in option.values -%}
+                          {%- assign input_id = 'Option-' | append: section.id | append: '-' | append: option_index | append: '-' | append: forloop.index0 -%}
+                          <input
+                            type="radio"
+                            class="variant-picker__input"
+                            id="{{ input_id }}"
+                            name="option-{{ section.id }}-{{ option_index }}"
+                            value="{{ value | escape }}"
+                            data-option-input
+                            {% if value.selected %}
+                              checked
+                            {% endif %}
+                          >
+                          <label
+                            for="{{ input_id }}"
+                            class="variant-picker__button{% unless value.available %} is-unavailable{% endunless %}"
+                          >
+                            {{- value | escape -}}
+                            {%- unless value.available -%}
+                              <span class="visually-hidden">, {{ 'products.unavailable' | t }}</span>
+                            {%- endunless -%}
+                          </label>
+                        {%- endfor -%}
+                      </div>
+                    </fieldset>
+                  {%- else -%}
+                    <div class="variant-picker__option field" data-option-group>
+                      <label class="variant-picker__label" for="Option-{{ section.id }}-{{ option_index }}">
+                        {{- option.name | escape -}}
+                      </label>
+                      <div class="variant-picker__select-wrap">
+                        <select id="Option-{{ section.id }}-{{ option_index }}" class="field__input" data-option-input>
+                          {%- for value in option.values -%}
+                            <option value="{{ value | escape }}"{% if value.selected %} selected{% endif %}>
+                              {{- value | escape -}}
+                              {%- unless value.available %} ({{ 'products.unavailable' | t }}){% endunless -%}
+                            </option>
+                          {%- endfor -%}
+                        </select>
+                        {%- render 'icon', icon: 'chevron-down', class: 'variant-picker__select-icon' -%}
+                      </div>
+                    </div>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+              <script type="application/json" data-variants-json>
+                {{ product.variants | json }}
+              </script>
+            {%- endunless -%}
+
+            <div class="product-form__quantity">
+              <label class="variant-picker__label" for="Quantity-{{ section.id }}">{{ 'products.quantity' | t }}</label>
+              <div class="quantity">
+                <button type="button" class="quantity__button" data-qty-minus>
+                  {%- render 'icon', icon: 'minus' -%}
+                  <span class="visually-hidden">{{ 'products.quantity_decrease' | t }}</span>
+                </button>
+                <input
+                  id="Quantity-{{ section.id }}"
+                  class="quantity__input"
+                  type="number"
+                  name="quantity"
+                  value="1"
+                  min="1"
+                  inputmode="numeric"
+                >
+                <button type="button" class="quantity__button" data-qty-plus>
+                  {%- render 'icon', icon: 'plus' -%}
+                  <span class="visually-hidden">{{ 'products.quantity_increase' | t }}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="product-form__buttons" data-buy-buttons>
+              <button
+                type="submit"
+                name="add"
+                class="button button--full product-form__submit"
+                data-add-to-cart
+                data-loading-text="{{ 'products.adding' | t }}"
+                data-unavailable-text="{{ 'products.unavailable' | t }}"
+                {% unless current_variant.available %}
+                  disabled
+                {% endunless %}
+              >
+                {%- if current_variant.available -%}
+                  {{ 'products.add_to_cart' | t }}
+                {%- else -%}
+                  {{ 'products.price.sold_out' | t }}
+                {%- endif -%}
+              </button>
+              {%- render 'whatsapp-link',
+                message: wa_message,
+                label: enquire_label,
+                class: 'button button--secondary button--full',
+                show_icon: true
+              -%}
+            </div>
+
+            <div class="product-form__message" role="status" aria-live="polite" data-form-message></div>
+          {%- endform -%}
+        {%- else -%}
+          <div class="product-form__buttons">
+            <button type="button" class="button button--full" disabled>{{ 'products.add_to_cart' | t }}</button>
+          </div>
+        {%- endif -%}
+
+        {%- if current_variant.sku != blank and section.settings.show_sku -%}
+          <p class="product__sku" data-product-sku>{{ 'products.sku' | t }}: {{ current_variant.sku | escape }}</p>
+        {%- else -%}
+          <p class="product__sku" data-product-sku hidden></p>
+        {%- endif -%}
+
+        {%- if section.settings.show_trust -%}
+          <ul class="product__trust" role="list">
+            {%- if section.settings.trust_1 != blank -%}
+              <li>{%- render 'icon', icon: 'hallmark' -%}<span>{{ section.settings.trust_1 | escape }}</span></li>
+            {%- endif -%}
+            {%- if section.settings.trust_2 != blank -%}
+              <li>{%- render 'icon', icon: 'shield' -%}<span>{{ section.settings.trust_2 | escape }}</span></li>
+            {%- endif -%}
+            {%- if section.settings.trust_3 != blank -%}
+              <li>{%- render 'icon', icon: 'exchange' -%}<span>{{ section.settings.trust_3 | escape }}</span></li>
+            {%- endif -%}
+          </ul>
+        {%- endif -%}
+
+        <div class="product__accordions">
+          {%- for block in section.blocks -%}
+            {%- liquid
+              assign accordion_content = ''
+              case block.settings.source
+                when 'description'
+                  assign accordion_content = product.description
+                when 'details'
+                  capture accordion_content
+                    echo product.description
+                    render 'product-specs', product: product, variant: current_variant
+                  endcapture
+                else
+                  assign accordion_content = block.settings.content
+              endcase
+              assign accordion_check = accordion_content | strip_html | strip
+            -%}
+            {%- if accordion_check != blank -%}
+              <details
+                class="accordion"
+                data-accordion
+                {% if block.settings.open %}
+                  open
+                {% endif %}
+                {{ block.shopify_attributes }}
+              >
+                <summary class="accordion__summary">
+                  <span class="accordion__title">{{ block.settings.heading | escape }}</span>
+                  {%- render 'icon', icon: 'plus', class: 'accordion__icon' -%}
+                </summary>
+                <div class="accordion__content rte" data-accordion-content>
+                  {{ accordion_content }}
+                </div>
+              </details>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {%- if image_count > 0 -%}
+    <dialog class="lightbox" aria-label="{{ 'products.gallery.lightbox' | t }}" data-lightbox>
+      <div class="lightbox__toolbar">
+        <p class="lightbox__counter" aria-live="polite" data-lightbox-counter></p>
+        <button type="button" class="icon-button lightbox__close" data-lightbox-close>
+          {%- render 'icon', icon: 'close' -%}
+          <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
+        </button>
+      </div>
+      <ul class="lightbox__list" role="list">
+        {%- for media in product.media -%}
+          {%- if media.media_type == 'image' -%}
+            {%- assign lightbox_alt = media.alt | default: product.title -%}
+            <li class="lightbox__item" data-lightbox-item hidden>
+              <button type="button" class="lightbox__zoom" data-lightbox-zoom aria-label="{{ 'products.gallery.zoom' | t }}">
+                {{
+                  media
+                  | image_url: width: 2400
+                  | image_tag:
+                    widths: '900, 1400, 1800, 2400',
+                    sizes: '100vw',
+                    loading: 'lazy',
+                    alt: lightbox_alt,
+                    class: 'lightbox__image'
+                }}
+              </button>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+      {%- if image_count > 1 -%}
+        <button type="button" class="icon-button lightbox__nav lightbox__nav--prev" data-lightbox-prev>
+          {%- render 'icon', icon: 'chevron-left' -%}
+          <span class="visually-hidden">{{ 'sections.slider.previous' | t }}</span>
+        </button>
+        <button type="button" class="icon-button lightbox__nav lightbox__nav--next" data-lightbox-next>
+          {%- render 'icon', icon: 'chevron-right' -%}
+          <span class="visually-hidden">{{ 'sections.slider.next' | t }}</span>
+        </button>
+      {%- endif -%}
+    </dialog>
+  {%- endif -%}
+</div>
+
+{%- render 'json-ld-product', product: product -%}
+
+{% schema %}
+{
+  "name": "t:sections.main_product.name",
+  "class": "section-main-product",
+  "settings": [
+    {
+      "type": "select",
+      "id": "picker_type",
+      "label": "t:sections.main_product.settings.picker_type.label",
+      "info": "t:sections.main_product.settings.picker_type.info",
+      "options": [
+        {
+          "value": "buttons",
+          "label": "t:sections.main_product.settings.picker_type.options.buttons"
+        },
+        {
+          "value": "dropdown",
+          "label": "t:sections.main_product.settings.picker_type.options.dropdown"
+        }
+      ],
+      "default": "buttons"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_eyebrow",
+      "label": "t:sections.main_product.settings.show_eyebrow.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sku",
+      "label": "t:sections.main_product.settings.show_sku.label",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.main_product.settings.header_trust.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_trust",
+      "label": "t:sections.main_product.settings.show_trust.label",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "trust_1",
+      "label": "t:sections.main_product.settings.trust_1.label",
+      "default": "BIS Hallmarked gold"
+    },
+    {
+      "type": "text",
+      "id": "trust_2",
+      "label": "t:sections.main_product.settings.trust_2.label",
+      "default": "Free insured delivery"
+    },
+    {
+      "type": "text",
+      "id": "trust_3",
+      "label": "t:sections.main_product.settings.trust_3.label",
+      "default": "Lifetime exchange"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "accordion",
+      "name": "t:sections.main_product.blocks.accordion.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.common.heading.label",
+          "default": "Details"
+        },
+        {
+          "type": "select",
+          "id": "source",
+          "label": "t:sections.main_product.blocks.accordion.settings.source.label",
+          "options": [
+            {
+              "value": "details",
+              "label": "t:sections.main_product.blocks.accordion.settings.source.options.details"
+            },
+            {
+              "value": "description",
+              "label": "t:sections.main_product.blocks.accordion.settings.source.options.description"
+            },
+            {
+              "value": "custom",
+              "label": "t:sections.main_product.blocks.accordion.settings.source.options.custom"
+            }
+          ],
+          "default": "custom"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "t:sections.main_product.blocks.accordion.settings.content.label",
+          "info": "t:sections.main_product.blocks.accordion.settings.content.info"
+        },
+        {
+          "type": "checkbox",
+          "id": "open",
+          "label": "t:sections.main_product.blocks.accordion.settings.open.label",
+          "default": false
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

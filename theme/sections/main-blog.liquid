@@ -1,0 +1,103 @@
+{{ 'component-pages.css' | asset_url | stylesheet_tag }}
+
+{%- paginate blog.articles by section.settings.articles_per_page -%}
+  <div class="container blog">
+    <header class="page-header">
+      {%- render 'breadcrumbs' -%}
+      <h1 class="page-header__title">{{ blog.title | escape }}</h1>
+      {%- if blog.all_tags.size > 0 and section.settings.show_tags -%}
+        <nav class="blog__tags" aria-label="{{ 'blog.tags_label' | t }}">
+          <ul role="list">
+            <li>
+              <a href="{{ blog.url }}" class="blog__tag"{% unless current_tags %} aria-current="page"{% endunless %}>
+                {{- 'blog.all' | t -}}
+              </a>
+            </li>
+            {%- for tag in blog.all_tags -%}
+              <li>
+                <a
+                  href="{{ blog.url }}/tagged/{{ tag | handle }}"
+                  class="blog__tag"
+                  {% if current_tags contains tag %}
+                    aria-current="page"
+                  {% endif %}
+                >
+                  {{- tag | escape -}}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
+    </header>
+
+    <div class="section blog__body">
+      {%- if blog.articles_count > 0 -%}
+        <ul class="blog__grid" role="list">
+          {%- for article in blog.articles -%}
+            {%- assign article_alt = article.image.alt | default: article.title -%}
+            <li>
+              <article class="article-card">
+                <a href="{{ article.url }}" class="article-card__link">
+                  <div class="media media--landscape article-card__media">
+                    {%- if article.image != blank -%}
+                      {{
+                        article.image
+                        | image_url: width: 1200
+                        | image_tag:
+                          widths: '400, 600, 800, 1000, 1200',
+                          sizes: '(min-width: 1200px) 380px, (min-width: 750px) 50vw, 100vw',
+                          loading: 'lazy',
+                          alt: article_alt
+                      }}
+                    {%- else -%}
+                      {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                    {%- endif -%}
+                  </div>
+                  <p class="article-card__date">
+                    <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">
+                      {{- article.published_at | time_tag: format: 'date' | strip_html -}}
+                    </time>
+                  </p>
+                  <h2 class="article-card__title">{{ article.title | escape }}</h2>
+                  {%- assign article_excerpt = article.excerpt_or_content | strip_html | truncatewords: 26 -%}
+                  <p class="article-card__excerpt">{{ article_excerpt }}</p>
+                </a>
+              </article>
+            </li>
+          {%- endfor -%}
+        </ul>
+        {%- render 'pagination', paginate: paginate -%}
+      {%- else -%}
+        <div class="empty-state">
+          <h2 class="empty-state__title">{{ 'blog.empty.title' | t }}</h2>
+          <p class="empty-state__text">{{ 'blog.empty.text' | t }}</p>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "t:sections.main_blog.name",
+  "class": "section-main-blog",
+  "settings": [
+    {
+      "type": "range",
+      "id": "articles_per_page",
+      "min": 3,
+      "max": 24,
+      "step": 3,
+      "label": "t:sections.main_blog.settings.articles_per_page.label",
+      "default": 9
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "t:sections.main_blog.settings.show_tags.label",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

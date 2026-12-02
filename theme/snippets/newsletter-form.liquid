@@ -1,0 +1,70 @@
+{% doc %}
+  Newsletter sign-up using Shopify's native customer form, tagged "newsletter".
+  Shows calm success and error messages after the page reloads.
+
+  @param {string} form_id - Unique id for this form on the page
+  @param {string} [button_label] - Submit button text (default "Subscribe")
+  @param {string} [class] - Extra CSS classes
+
+  @example
+  {% render 'newsletter-form', form_id: 'FooterNewsletter' %}
+{% enddoc %}
+{%- liquid
+  assign newsletter_button = 'newsletter.submit' | t
+  if button_label != blank
+    assign newsletter_button = button_label
+  endif
+  assign newsletter_class = 'newsletter-form'
+  if class != blank
+    assign newsletter_class = newsletter_class | append: ' ' | append: class
+  endif
+  assign email_id = form_id | append: '-email'
+  assign error_id = form_id | append: '-error'
+-%}
+{%- form 'customer', id: form_id, class: newsletter_class, data-loading-form: '' -%}
+  <input type="hidden" name="contact[tags]" value="newsletter">
+
+  <div class="newsletter-form__messages" aria-live="polite">
+    {%- if form.posted_successfully? -%}
+      <p class="form-message form-message--success">
+        {%- render 'icon', icon: 'check' -%}
+        <span>{{ 'newsletter.success' | t }}</span>
+      </p>
+    {%- elsif form.errors -%}
+      <p class="form-message form-message--error" id="{{ error_id }}">
+        {%- render 'icon', icon: 'alert' -%}
+        <span>
+          {%- if form.errors contains 'email' -%}
+            {{ 'newsletter.error_email' | t }}
+          {%- else -%}
+            {{ 'newsletter.error_generic' | t }}
+          {%- endif -%}
+        </span>
+      </p>
+    {%- endif -%}
+  </div>
+
+  {%- unless form.posted_successfully? -%}
+    <div class="newsletter-form__row">
+      <label class="visually-hidden" for="{{ email_id }}">{{ 'newsletter.label' | t }}</label>
+      <input
+        id="{{ email_id }}"
+        class="newsletter-form__input"
+        type="email"
+        name="contact[email]"
+        value="{{ form.email }}"
+        placeholder="{{ 'newsletter.placeholder' | t }}"
+        autocomplete="email"
+        autocapitalize="off"
+        spellcheck="false"
+        required
+        {% if form.errors %}
+          aria-invalid="true" aria-describedby="{{ error_id }}"
+        {% endif %}
+      >
+      <button type="submit" class="button newsletter-form__button" data-loading-text="{{ 'forms.sending' | t }}">
+        {{- newsletter_button | escape -}}
+      </button>
+    </div>
+  {%- endunless -%}
+{%- endform -%}

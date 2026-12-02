@@ -1,0 +1,95 @@
+{{ 'component-pages.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'customer.js' | asset_url }}" defer></script>
+
+{%- assign delete_confirm = 'customer.addresses.delete_confirm' | t -%}
+
+<div class="container customer">
+  <header class="page-header">
+    <a href="{{ routes.account_url }}" class="customer__link">{{ 'customer.order.back' | t }}</a>
+    <h1 class="page-header__title">{{ 'customer.addresses.title' | t }}</h1>
+  </header>
+
+  <button
+    type="button"
+    class="button"
+    aria-expanded="false"
+    aria-controls="AddressForm-new"
+    data-address-toggle
+  >
+    {{- 'customer.addresses.add' | t -}}
+  </button>
+
+  {%- form 'customer_address', customer.new_address -%}
+    <div id="AddressForm-new" class="customer-address__form"{% unless form.errors %} hidden{% endunless %}>
+      <h2 class="customer__heading">{{ 'customer.addresses.add' | t }}</h2>
+      {%- render 'form-errors', errors: form.errors -%}
+      {%- render 'customer-address-fields', form: form, suffix: 'new' -%}
+      <div class="customer__actions">
+        <button type="submit" class="button">{{ 'customer.addresses.save' | t }}</button>
+        <button type="button" class="customer__link" aria-controls="AddressForm-new" data-address-toggle>
+          {{- 'customer.addresses.cancel' | t -}}
+        </button>
+      </div>
+    </div>
+  {%- endform -%}
+
+  {%- paginate customer.addresses by 20 -%}
+    {%- if customer.addresses.size > 0 -%}
+      <ul class="customer-addresses__list" role="list">
+        {%- for address in customer.addresses -%}
+          <li class="customer-address">
+            {%- if address == customer.default_address -%}
+              <p class="eyebrow">{{ 'customer.addresses.default' | t }}</p>
+            {%- endif -%}
+            {{ address | format_address }}
+            <div class="customer__actions">
+              <button
+                type="button"
+                class="button button--secondary"
+                aria-expanded="false"
+                aria-controls="AddressForm-{{ address.id }}"
+                data-address-toggle
+              >
+                {{- 'customer.addresses.edit' | t -}}
+              </button>
+              <button
+                type="button"
+                class="customer__link"
+                data-address-delete
+                data-url="{{ address.url }}"
+                data-confirm="{{ delete_confirm | escape }}"
+              >
+                {{- 'customer.addresses.delete' | t -}}
+              </button>
+            </div>
+
+            {%- form 'customer_address', address -%}
+              <div id="AddressForm-{{ address.id }}" class="customer-address__form"{% unless form.errors %} hidden{% endunless %}>
+                <h2 class="customer__heading">{{ 'customer.addresses.edit' | t }}</h2>
+                {%- render 'form-errors', errors: form.errors -%}
+                {%- render 'customer-address-fields', form: form, suffix: address.id -%}
+                <div class="customer__actions">
+                  <button type="submit" class="button">{{ 'customer.addresses.save' | t }}</button>
+                  <button type="button" class="customer__link" aria-controls="AddressForm-{{ address.id }}" data-address-toggle>
+                    {{- 'customer.addresses.cancel' | t -}}
+                  </button>
+                </div>
+              </div>
+            {%- endform -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+      {%- render 'pagination', paginate: paginate -%}
+    {%- else -%}
+      <p class="customer__intro">{{ 'customer.addresses.empty' | t }}</p>
+    {%- endif -%}
+  {%- endpaginate -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.customers.addresses",
+  "class": "section-main-addresses",
+  "settings": []
+}
+{% endschema %}

@@ -1,0 +1,118 @@
+{{ 'component-pages.css' | asset_url | stylesheet_tag }}
+
+{%- assign article_alt = article.image.alt | default: article.title -%}
+
+<article class="container article">
+  <header class="page-header article__header">
+    {%- render 'breadcrumbs' -%}
+    <p class="eyebrow">
+      <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">
+        {{- article.published_at | time_tag: format: 'date' | strip_html -}}
+      </time>
+      {%- if section.settings.show_author and article.author != blank %}
+        &middot; {{ 'blog.by' | t: author: article.author }}
+      {%- endif -%}
+    </p>
+    <h1 class="page-header__title">{{ article.title | escape }}</h1>
+  </header>
+
+  {%- if article.image != blank -%}
+    <div class="article__image media media--landscape">
+      {{
+        article.image
+        | image_url: width: 2400
+        | image_tag:
+          widths: '750, 1100, 1500, 1800, 2400',
+          sizes: '(min-width: 1280px) 1200px, 100vw',
+          loading: 'eager',
+          fetchpriority: 'high',
+          alt: article_alt
+      }}
+    </div>
+  {%- endif -%}
+
+  <div class="content-narrow rte article__body">
+    {{ article.content }}
+  </div>
+
+  <footer class="content-narrow article__footer">
+    {%- if article.tags.size > 0 -%}
+      <ul class="article__tags" role="list" aria-label="{{ 'blog.tags_label' | t }}">
+        {%- for tag in article.tags -%}
+          <li><a href="{{ blog.url }}/tagged/{{ tag | handle }}" class="blog__tag">{{ tag | escape }}</a></li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+    <a href="{{ blog.url }}" class="link-arrow">
+      {{- 'blog.back' | t: title: blog.title -}}
+      {%- render 'icon', icon: 'arrow-right' -%}
+    </a>
+  </footer>
+
+  {%- if blog.comments_enabled? -%}
+    <section class="content-narrow article__comments" aria-labelledby="CommentsHeading">
+      <h2 id="CommentsHeading" class="h3">{{ 'blog.comments.heading' | t: count: article.comments_count }}</h2>
+
+      {%- paginate article.comments by 20 -%}
+        {%- if article.comments_count > 0 -%}
+          <ul class="article__comment-list" role="list">
+            {%- for comment in article.comments -%}
+              <li class="article__comment">
+                <div class="rte">{{ comment.content }}</div>
+                <p class="text-muted">
+                  {{ comment.author | escape }} &middot;
+                  <time datetime="{{ comment.created_at | date: '%Y-%m-%d' }}">{{ comment.created_at | time_tag: format: 'date' | strip_html }}</time>
+                </p>
+              </li>
+            {%- endfor -%}
+          </ul>
+          {%- render 'pagination', paginate: paginate -%}
+        {%- endif -%}
+      {%- endpaginate -%}
+
+      {%- form 'new_comment', article, class: 'article__comment-form' -%}
+        {%- if form.posted_successfully? -%}
+          <p class="form-message form-message--success" role="status">
+            {%- if blog.moderated? -%}
+              {{ 'blog.comments.success_moderated' | t }}
+            {%- else -%}
+              {{ 'blog.comments.success' | t }}
+            {%- endif -%}
+          </p>
+        {%- elsif form.errors -%}
+          <p class="form-message form-message--error" role="alert">{{ 'blog.comments.error' | t }}</p>
+        {%- endif -%}
+        <div class="article__comment-fields">
+          <div class="field">
+            <label class="field__label" for="CommentAuthor">{{ 'blog.comments.name' | t }}</label>
+            <input id="CommentAuthor" class="field__input" type="text" name="comment[author]" value="{{ form.author }}" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label class="field__label" for="CommentEmail">{{ 'blog.comments.email' | t }}</label>
+            <input id="CommentEmail" class="field__input" type="email" name="comment[email]" value="{{ form.email }}" autocomplete="email" required>
+          </div>
+          <div class="field article__comment-body">
+            <label class="field__label" for="CommentBody">{{ 'blog.comments.message' | t }}</label>
+            <textarea id="CommentBody" class="field__input" name="comment[body]" rows="5" required>{{ form.body }}</textarea>
+          </div>
+        </div>
+        <button type="submit" class="button">{{ 'blog.comments.submit' | t }}</button>
+      {%- endform -%}
+    </section>
+  {%- endif -%}
+</article>
+
+{% schema %}
+{
+  "name": "t:sections.main_article.name",
+  "class": "section-main-article",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "t:sections.main_article.settings.show_author.label",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

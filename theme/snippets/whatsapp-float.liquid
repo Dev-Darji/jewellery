@@ -1,0 +1,11 @@
+{% doc %}
+  Floating WhatsApp button, bottom right on every page.
+  Controlled by the WhatsApp settings; hidden while any drawer is open (see base.css).
+
+  @example
+  {% render 'whatsapp-float' %}
+{% enddoc %}
+{%- if settings.whatsapp_float -%}
+  {%- assign float_label = 'whatsapp.float_label' | t -%}
+  {%- render 'whatsapp-link', class: 'whatsapp-float', show_icon: true, aria_label: float_label -%}
+{%- endif -%}

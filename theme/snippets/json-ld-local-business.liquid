@@ -1,0 +1,68 @@
+{% doc %}
+  JewelryStore (LocalBusiness) structured data for the contact page.
+  Address uses Settings > General store address when set, otherwise the theme's address text.
+
+  @param {string} [opening_hours] - Schema.org openingHours, e.g. "Mo-Sa 11:00-20:00"
+  @param {string} [price_range] - e.g. "₹₹₹"
+
+  @example
+  {% render 'json-ld-local-business', opening_hours: 'Mo-Sa 11:00-20:00', price_range: '₹₹₹' %}
+{% enddoc %}
+{%- liquid
+  assign brand = settings.brand_name | default: shop.name
+  assign phone = settings.store_phone | default: shop.phone
+  assign email = settings.store_email | default: shop.email
+
+  assign networks = 'instagram,facebook,youtube,pinterest' | split: ','
+  assign same_as = ''
+  for network in networks
+    assign setting_key = 'social_' | append: network
+    if settings[setting_key] != blank
+      assign same_as = same_as | append: settings[setting_key] | append: '|'
+    endif
+  endfor
+  assign same_as_list = same_as | split: '|'
+-%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "JewelryStore",
+    "@id": {{ shop.url | append: '/#store' | json }},
+    "name": {{ brand | json }},
+    "url": {{ shop.url | json }}
+    {%- if settings.logo != blank -%}
+      ,"image": {{ settings.logo | image_url: width: 600 | prepend: 'https:' | json }}
+    {%- endif -%}
+    {%- if phone != blank -%}
+      ,"telephone": {{ phone | json }}
+    {%- endif -%}
+    {%- if email != blank -%}
+      ,"email": {{ email | json }}
+    {%- endif -%}
+    {%- if shop.address.address1 != blank -%}
+      ,"address": {
+        "@type": "PostalAddress",
+        "streetAddress": {{ shop.address.address1 | append: ' ' | append: shop.address.address2 | strip | json }},
+        "addressLocality": {{ shop.address.city | json }},
+        "addressRegion": {{ shop.address.province | json }},
+        "postalCode": {{ shop.address.zip | json }},
+        "addressCountry": {{ shop.address.country_code | json }}
+      }
+    {%- elsif settings.store_address != blank -%}
+      ,"address": {
+        "@type": "PostalAddress",
+        "streetAddress": {{ settings.store_address | newline_to_br | strip_html | json }},
+        "addressCountry": "IN"
+      }
+    {%- endif -%}
+    {%- if opening_hours != blank -%}
+      ,"openingHours": {{ opening_hours | json }}
+    {%- endif -%}
+    {%- if price_range != blank -%}
+      ,"priceRange": {{ price_range | json }}
+    {%- endif -%}
+    {%- if same_as_list.size > 0 -%}
+      ,"sameAs": {{ same_as_list | json }}
+    {%- endif -%}
+  }
+</script>

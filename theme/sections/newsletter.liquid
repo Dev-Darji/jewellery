@@ -1,0 +1,83 @@
+{{ 'section-newsletter.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign section_class = 'section newsletter'
+  if section.settings.background == 'soft'
+    assign section_class = section_class | append: ' section--soft'
+  endif
+  assign form_id = 'NewsletterForm-' | append: section.id
+-%}
+
+<section class="{{ section_class }}">
+  <div class="container newsletter__inner">
+    {%- render 'section-heading',
+      eyebrow: section.settings.eyebrow,
+      heading: section.settings.heading,
+      text: section.settings.text
+    -%}
+    {%- render 'newsletter-form', form_id: form_id, button_label: section.settings.button_label -%}
+    {%- if section.settings.note != blank -%}
+      <p class="newsletter__note">{{ section.settings.note | escape }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.newsletter.name",
+  "class": "section-newsletter",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.common.eyebrow.label",
+      "default": "Stay close"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.common.heading.label",
+      "default": "First look at new collections"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.common.text.label",
+      "default": "<p>Bridal edits, festive launches and private previews before they reach the store.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.common.button_label.label",
+      "default": "Subscribe"
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "t:sections.newsletter.settings.note.label",
+      "default": "One email a month. Unsubscribe any time."
+    },
+    {
+      "type": "select",
+      "id": "background",
+      "label": "t:sections.common.background.label",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:sections.common.background.options.default"
+        },
+        {
+          "value": "soft",
+          "label": "t:sections.common.background.options.soft"
+        }
+      ],
+      "default": "soft"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.newsletter.presets.name"
+    }
+  ]
+}
+{% endschema %}

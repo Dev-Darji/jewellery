@@ -1,0 +1,25 @@
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "settings": {
+        "show_newsletter": true,
+        "newsletter_heading": "Be the first to see new collections",
+        "newsletter_text": "New designs, festive edits and private previews. One email a month, never more.",
+        "brand_text": "<p>Every piece is BIS hallmarked, finished by hand and backed by our lifetime exchange promise.</p>",
+        "show_social": true,
+        "heading_1": "Shop",
+        "menu_1": "footer",
+        "heading_2": "Customer care",
+        "show_contact": true,
+        "contact_heading": "Visit or write to us",
+        "bis_note": "All gold jewellery is BIS Hallmarked. Diamonds are independently certified.",
+        "show_policies": true,
+        "show_payment_icons": true
+      }
+    }
+  },
+  "order": ["footer"]
+}

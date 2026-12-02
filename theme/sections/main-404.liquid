@@ -1,0 +1,66 @@
+{{ 'component-pages.css' | asset_url | stylesheet_tag }}
+
+<div class="container not-found">
+  <div class="not-found__inner">
+    <p class="eyebrow eyebrow--rule">{{ 'not_found.eyebrow' | t }}</p>
+    <h1 class="not-found__title">{{ section.settings.heading | escape }}</h1>
+    {%- if section.settings.text != blank -%}
+      <div class="not-found__text rte">{{ section.settings.text }}</div>
+    {%- endif -%}
+
+    <form action="{{ routes.search_url }}" method="get" role="search" class="search-form not-found__search">
+      <label for="NotFoundSearch" class="visually-hidden">{{ 'search.label' | t }}</label>
+      {%- render 'icon', icon: 'search', class: 'search-form__icon' -%}
+      <input
+        id="NotFoundSearch"
+        class="search-form__input"
+        type="search"
+        name="q"
+        placeholder="{{ 'search.placeholder' | t }}"
+      >
+      <input type="hidden" name="options[prefix]" value="last">
+      <button type="submit" class="button">{{ 'search.submit' | t }}</button>
+    </form>
+
+    <nav class="not-found__links" aria-label="{{ 'not_found.links_label' | t }}">
+      <ul role="list">
+        {%- if section.settings.collections.size > 0 -%}
+          {%- for item in section.settings.collections -%}
+            <li><a href="{{ item.url }}" class="button button--secondary">{{ item.title | escape }}</a></li>
+          {%- endfor -%}
+        {%- else -%}
+          <li><a href="{{ routes.all_products_collection_url }}" class="button button--secondary">{{ 'cart.empty.shop' | t }}</a></li>
+          <li><a href="{{ routes.collections_url }}" class="button button--secondary">{{ 'cart.empty.collections' | t }}</a></li>
+        {%- endif -%}
+        <li><a href="{{ routes.root_url }}" class="button">{{ 'not_found.home' | t }}</a></li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.main_404.name",
+  "class": "section-main-404",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.common.heading.label",
+      "default": "This page can't be found"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.common.text.label",
+      "default": "<p>The link may be old or the piece may have found its owner. Search below or browse a collection.</p>"
+    },
+    {
+      "type": "collection_list",
+      "id": "collections",
+      "label": "t:sections.main_404.settings.collections.label",
+      "limit": 6
+    }
+  ]
+}
+{% endschema %}

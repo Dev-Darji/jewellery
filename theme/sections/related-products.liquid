@@ -1,0 +1,127 @@
+{%- liquid
+  assign limit = section.settings.products_to_show
+  assign card_sizes = '(min-width: 1200px) 280px, (min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw'
+-%}
+
+<section
+  class="section section--soft related-products"
+  data-recommendations
+  data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ limit }}&intent={{ section.settings.intent }}"
+>
+  <div class="container">
+    {%- if recommendations.performed? -%}
+      {%- if recommendations.products_count > 0 -%}
+        {%- render 'section-heading',
+          eyebrow: section.settings.eyebrow,
+          heading: section.settings.heading,
+          align: 'left'
+        -%}
+        <ul class="product-grid product-grid--4" role="list">
+          {%- for recommendation in recommendations.products -%}
+            <li>{%- render 'product-card', product: recommendation, sizes: card_sizes -%}</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    {%- elsif request.design_mode and product == blank -%}
+      {%- render 'section-heading',
+        eyebrow: section.settings.eyebrow,
+        heading: section.settings.heading,
+        align: 'left'
+      -%}
+      <ul class="product-grid product-grid--4" role="list">
+        {%- for i in (1..4) -%}
+          <li>{%- render 'product-card', placeholder_index: i, sizes: card_sizes -%}</li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</section>
+
+<script>
+  (() => {
+    // Recommendations load after the page so they never delay the product itself.
+    const section = document.currentScript.previousElementSibling;
+    if (!section || !section.dataset.url || section.querySelector('.product-grid')) return;
+    const load = () =>
+      fetch(section.dataset.url)
+        .then((response) => response.text())
+        .then((html) => {
+          const fresh = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-recommendations]');
+          if (fresh && fresh.querySelector('.product-grid')) {
+            section.innerHTML = fresh.innerHTML;
+          } else {
+            section.hidden = true;
+          }
+        })
+        .catch(() => {
+          section.hidden = true;
+        });
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observer.disconnect();
+            load();
+          }
+        },
+        { rootMargin: '0px 0px 400px 0px' }
+      );
+      observer.observe(section);
+    } else {
+      load();
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "t:sections.related_products.name",
+  "class": "section-related-products",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.common.eyebrow.label",
+      "default": "Complete the look"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.common.heading.label",
+      "default": "You may also love"
+    },
+    {
+      "type": "select",
+      "id": "intent",
+      "label": "t:sections.related_products.settings.intent.label",
+      "info": "t:sections.related_products.settings.intent.info",
+      "options": [
+        {
+          "value": "related",
+          "label": "t:sections.related_products.settings.intent.options.related"
+        },
+        {
+          "value": "complementary",
+          "label": "t:sections.related_products.settings.intent.options.complementary"
+        }
+      ],
+      "default": "related"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "label": "t:sections.featured_collection.settings.products_to_show.label",
+      "default": 4
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.related_products.presets.name"
+    }
+  ]
+}
+{% endschema %}

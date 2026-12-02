@@ -1,0 +1,183 @@
+{{ 'section-craftsmanship.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign section_class = 'section craftsmanship craftsmanship--image-' | append: section.settings.image_position
+  if section.settings.background == 'soft'
+    assign section_class = section_class | append: ' section--soft'
+  endif
+  assign image_alt = section.settings.image.alt | default: section.settings.heading
+-%}
+
+<section class="{{ section_class }}">
+  <div class="container craftsmanship__grid">
+    <div class="craftsmanship__media media media--portrait">
+      {%- if section.settings.image != blank -%}
+        {{
+          section.settings.image
+          | image_url: width: 1400
+          | image_tag:
+            widths: '450, 600, 750, 900, 1100, 1400',
+            sizes: '(min-width: 1200px) 560px, (min-width: 990px) 45vw, 100vw',
+            loading: 'lazy',
+            alt: image_alt
+        }}
+      {%- else -%}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+      {%- endif -%}
+    </div>
+
+    <div class="craftsmanship__content">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="eyebrow eyebrow--rule">{{ section.settings.eyebrow | escape }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="craftsmanship__heading">{{ section.settings.heading | escape }}</h2>
+      {%- endif -%}
+      {%- if section.settings.text != blank -%}
+        <div class="craftsmanship__text rte">{{ section.settings.text }}</div>
+      {%- endif -%}
+
+      {%- if section.blocks.size > 0 -%}
+        <dl class="craftsmanship__stats">
+          {%- for block in section.blocks -%}
+            <div class="craftsmanship__stat" {{ block.shopify_attributes }}>
+              <dt class="craftsmanship__stat-label">{{ block.settings.label | escape }}</dt>
+              <dd class="craftsmanship__stat-value">{{ block.settings.value | escape }}</dd>
+            </div>
+          {%- endfor -%}
+        </dl>
+      {%- endif -%}
+
+      {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+        <a href="{{ section.settings.button_link }}" class="button button--secondary craftsmanship__button">
+          {{- section.settings.button_label | escape -}}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.craftsmanship.name",
+  "class": "section-craftsmanship",
+  "max_blocks": 3,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.craftsmanship.settings.image.label",
+      "info": "t:sections.craftsmanship.settings.image.info"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "t:sections.craftsmanship.settings.image_position.label",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:sections.craftsmanship.settings.image_position.options.left"
+        },
+        {
+          "value": "right",
+          "label": "t:sections.craftsmanship.settings.image_position.options.right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.common.eyebrow.label",
+      "default": "Our craft"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.common.heading.label",
+      "default": "Made slowly, by hand, to last for generations"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.common.text.label",
+      "default": "<p>Each design begins as a pencil sketch and is finished by a single karigar, from shaping the gold to setting every stone. We work only in BIS hallmarked 22K and 18K gold and independently certified diamonds, so the piece you hand down is exactly what we promised.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.common.button_label.label",
+      "default": "Read our story"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.common.button_link.label"
+    },
+    {
+      "type": "select",
+      "id": "background",
+      "label": "t:sections.common.background.label",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:sections.common.background.options.default"
+        },
+        {
+          "value": "soft",
+          "label": "t:sections.common.background.options.soft"
+        }
+      ],
+      "default": "default"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "t:sections.craftsmanship.blocks.stat.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "value",
+          "label": "t:sections.craftsmanship.blocks.stat.settings.value.label",
+          "default": "22K & 18K"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:sections.craftsmanship.blocks.stat.settings.label.label",
+          "default": "Hallmarked gold only"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.craftsmanship.presets.name",
+      "blocks": [
+        {
+          "type": "stat",
+          "settings": {
+            "value": "22K & 18K",
+            "label": "Hallmarked gold only"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "value": "40+ hours",
+            "label": "At the bench for a bridal set"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "value": "Lifetime",
+            "label": "Exchange on every piece"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

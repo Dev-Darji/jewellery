@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-contact-form",
+      "settings": {
+        "heading": "Contact us",
+        "intro": "<p>Questions about a design, sizing or a custom piece? Write to us and we'll reply within one working day.</p>",
+        "form_heading": "Send us a message",
+        "details_heading": "Visit our store",
+        "opening_hours_schema": "Mo-Sa 11:00-20:00",
+        "price_range": "₹₹₹"
+      }
+    }
+  },
+  "order": ["main"]
+}

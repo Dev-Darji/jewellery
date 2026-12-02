@@ -1,0 +1,64 @@
+{{ 'component-cart.css' | asset_url | stylesheet_tag }}
+
+<div class="drawer drawer--right cart-drawer" id="CartDrawer" data-drawer hidden>
+  <div class="drawer__overlay" data-drawer-close></div>
+  <div
+    class="drawer__panel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="CartDrawerTitle"
+    tabindex="-1"
+    data-drawer-panel
+  >
+    <div id="CartDrawerContents" class="cart-drawer__contents" data-cart-root>
+      <span
+        hidden
+        data-cart-count-value="{{ cart.item_count }}"
+        data-cart-count-label="{{ 'accessibility.cart_count' | t: count: cart.item_count }}"
+      ></span>
+
+      <div class="drawer__header">
+        <h2 id="CartDrawerTitle" class="drawer__title">
+          {{- 'cart.title' | t }}
+          {%- if cart.item_count > 0 %} ({{ cart.item_count }}){% endif -%}
+        </h2>
+        <button type="button" class="icon-button" data-drawer-close>
+          {%- render 'icon', icon: 'close' -%}
+          <span class="visually-hidden">{{ 'accessibility.close' | t }}</span>
+        </button>
+      </div>
+
+      {%- if cart.item_count > 0 -%}
+        <div class="drawer__body cart-drawer__body">
+          {%- render 'free-shipping' -%}
+          <ul class="cart-drawer__items" role="list">
+            {%- for item in cart.items -%}
+              {%- render 'cart-line', item: item, line: forloop.index, context: 'drawer' -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+        <form action="{{ routes.cart_url }}" method="post" class="drawer__footer cart-drawer__footer">
+          {%- render 'cart-summary', context: 'drawer' -%}
+          <a href="{{ routes.cart_url }}" class="link-arrow cart-drawer__view">
+            {{- 'cart.view' | t -}}
+            {%- render 'icon', icon: 'arrow-right' -%}
+          </a>
+        </form>
+      {%- else -%}
+        <div class="drawer__body cart-drawer__empty">
+          {%- render 'icon', icon: 'bag', class: 'cart-drawer__empty-icon' -%}
+          <p class="empty-state__title">{{ 'cart.empty.title' | t }}</p>
+          <p class="empty-state__text">{{ 'cart.empty.text' | t }}</p>
+          <a href="{{ routes.all_products_collection_url }}" class="button">{{ 'cart.empty.shop' | t }}</a>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.cart_drawer.name",
+  "settings": []
+}
+{% endschema %}

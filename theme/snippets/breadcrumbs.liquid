@@ -1,0 +1,73 @@
+{% doc %}
+  Visible breadcrumb trail plus BreadcrumbList JSON-LD (via json-ld-breadcrumbs).
+  Supports product, collection, list-collections, blog, article, page and search templates.
+
+  @example
+  {% render 'breadcrumbs' %}
+{% enddoc %}
+{%- liquid
+  assign separator = '|~|'
+  assign crumb_names = 'breadcrumbs.home' | t
+  assign crumb_urls = routes.root_url
+
+  case request.page_type
+    when 'product'
+      assign crumb_collection = collection
+      if crumb_collection == blank
+        assign crumb_collection = product.collections.first
+      endif
+      if crumb_collection != blank
+        assign crumb_names = crumb_names | append: separator | append: crumb_collection.title
+        assign crumb_urls = crumb_urls | append: separator | append: crumb_collection.url
+      endif
+      if product != blank
+        assign crumb_names = crumb_names | append: separator | append: product.title
+        assign crumb_urls = crumb_urls | append: separator | append: product.url
+      endif
+    when 'collection'
+      assign collections_label = 'breadcrumbs.collections' | t
+      assign crumb_names = crumb_names | append: separator | append: collections_label
+      assign crumb_urls = crumb_urls | append: separator | append: routes.collections_url
+      if collection != blank
+        assign crumb_names = crumb_names | append: separator | append: collection.title
+        assign crumb_urls = crumb_urls | append: separator | append: collection.url
+      endif
+    when 'list-collections'
+      assign collections_label = 'breadcrumbs.collections' | t
+      assign crumb_names = crumb_names | append: separator | append: collections_label
+      assign crumb_urls = crumb_urls | append: separator | append: routes.collections_url
+    when 'blog'
+      assign crumb_names = crumb_names | append: separator | append: blog.title
+      assign crumb_urls = crumb_urls | append: separator | append: blog.url
+    when 'article'
+      assign crumb_names = crumb_names | append: separator | append: blog.title | append: separator | append: article.title
+      assign crumb_urls = crumb_urls | append: separator | append: blog.url | append: separator | append: article.url
+    when 'page'
+      assign crumb_names = crumb_names | append: separator | append: page.title
+      assign crumb_urls = crumb_urls | append: separator | append: page.url
+    when 'search'
+      assign search_label = 'breadcrumbs.search' | t
+      assign crumb_names = crumb_names | append: separator | append: search_label
+      assign crumb_urls = crumb_urls | append: separator | append: routes.search_url
+  endcase
+
+  assign name_list = crumb_names | split: separator
+  assign url_list = crumb_urls | split: separator
+-%}
+
+{%- if name_list.size > 1 -%}
+  <nav class="breadcrumbs" aria-label="{{ 'breadcrumbs.label' | t }}">
+    <ol>
+      {%- for crumb_name in name_list -%}
+        <li>
+          {%- if forloop.last -%}
+            <span aria-current="page">{{ crumb_name | escape }}</span>
+          {%- else -%}
+            <a href="{{ url_list[forloop.index0] }}">{{ crumb_name | escape }}</a>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ol>
+  </nav>
+  {%- render 'json-ld-breadcrumbs', names: crumb_names, urls: crumb_urls, separator: separator -%}
+{%- endif -%}

@@ -1,0 +1,66 @@
+{% doc %}
+  Specification list built from product metafields (namespace "custom"):
+  metal, purity, gross_weight, net_weight, stone_details, certification. Rows without a value are skipped.
+
+  @param {product} product - The product
+  @param {variant} [variant] - Selected variant, used for the SKU
+
+  @example
+  {% render 'product-specs', product: product, variant: product.selected_or_first_available_variant %}
+{% enddoc %}
+{%- liquid
+  assign specs = product.metafields.custom
+  assign has_specs = false
+  if specs.metal != blank or specs.purity != blank or specs.gross_weight != blank or specs.net_weight != blank
+    assign has_specs = true
+  endif
+  if specs.stone_details != blank or specs.certification != blank or variant.sku != blank
+    assign has_specs = true
+  endif
+-%}
+{%- if has_specs -%}
+  <dl class="specs">
+    {%- if specs.metal != blank -%}
+      <div class="specs__row">
+        <dt>{{ 'products.specs.metal' | t }}</dt>
+        <dd>{{ specs.metal | escape }}</dd>
+      </div>
+    {%- endif -%}
+    {%- if specs.purity != blank -%}
+      <div class="specs__row">
+        <dt>{{ 'products.specs.purity' | t }}</dt>
+        <dd>{{ specs.purity | escape }}</dd>
+      </div>
+    {%- endif -%}
+    {%- if specs.gross_weight != blank -%}
+      <div class="specs__row">
+        <dt>{{ 'products.specs.gross_weight' | t }}</dt>
+        <dd>{{ 'products.specs.grams' | t: weight: specs.gross_weight.value }}</dd>
+      </div>
+    {%- endif -%}
+    {%- if specs.net_weight != blank -%}
+      <div class="specs__row">
+        <dt>{{ 'products.specs.net_weight' | t }}</dt>
+        <dd>{{ 'products.specs.grams' | t: weight: specs.net_weight.value }}</dd>
+      </div>
+    {%- endif -%}
+    {%- if specs.stone_details != blank -%}
+      <div class="specs__row">
+        <dt>{{ 'products.specs.stones' | t }}</dt>
+        <dd>{{ specs.stone_details | escape }}</dd>
+      </div>
+    {%- endif -%}
+    {%- if specs.certification != blank -%}
+      <div class="specs__row">
+        <dt>{{ 'products.specs.certification' | t }}</dt>
+        <dd>{{ specs.certification | escape }}</dd>
+      </div>
+    {%- endif -%}
+    {%- if variant.sku != blank -%}
+      <div class="specs__row">
+        <dt>{{ 'products.sku' | t }}</dt>
+        <dd>{{ variant.sku | escape }}</dd>
+      </div>
+    {%- endif -%}
+  </dl>
+{%- endif -%}

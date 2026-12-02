@@ -1,0 +1,30 @@
+{% doc %}
+  Fonts, colour and type variables from theme settings, and the base stylesheet.
+  Shared by layout/theme.liquid and layout/password.liquid.
+
+  @example
+  {% render 'head-styles' %}
+{% enddoc %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap"
+>
+
+{%- style -%}
+  :root {
+    --color-bg: {{ settings.color_bg | default: '#FFFFFF' }};
+    --color-bg-soft: {{ settings.color_bg_soft | default: '#FAF8F5' }};
+    --color-text: {{ settings.color_text | default: '#1C1C1C' }};
+    --color-text-muted: {{ settings.color_text_muted | default: '#6B6B6B' }};
+    --color-line: {{ settings.color_line | default: '#EAE4DA' }};
+    --color-accent: {{ settings.color_accent | default: '#B8975A' }};
+    --color-accent-hover: {{ settings.color_accent_hover | default: '#9C7A3F' }};
+    --heading-scale: {{ settings.heading_scale | divided_by: 100.0 }};
+    --body-scale: {{ settings.body_scale | divided_by: 100.0 }};
+    --logo-width: {{ settings.logo_width }}px;
+  }
+{%- endstyle -%}
+
+{{ 'base.css' | asset_url | stylesheet_tag }}

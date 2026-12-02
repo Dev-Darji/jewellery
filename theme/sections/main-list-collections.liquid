@@ -1,0 +1,100 @@
+{{ 'section-category-tiles.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  case section.settings.sort
+    when 'products_high'
+      assign sorted_collections = collections | sort: 'all_products_count' | reverse
+    when 'products_low'
+      assign sorted_collections = collections | sort: 'all_products_count'
+    else
+      assign sorted_collections = collections | sort: 'title'
+  endcase
+-%}
+
+<div class="container list-collections">
+  <header class="page-header">
+    {%- render 'breadcrumbs' -%}
+    <h1 class="page-header__title">{{ section.settings.heading | escape }}</h1>
+  </header>
+
+  <div class="section list-collections__body">
+    {%- if sorted_collections.size > 0 -%}
+      <ul class="list-collections__grid" role="list">
+        {%- for item in sorted_collections -%}
+          {%- liquid
+            assign item_image = item.featured_image
+            assign item_alt = item_image.alt | default: item.title
+            assign placeholder_number = forloop.index0 | modulo: 6 | plus: 1
+            assign placeholder_name = 'collection-' | append: placeholder_number
+          -%}
+          <li class="category-tile">
+            <a href="{{ item.url }}" class="category-tile__link">
+              <div class="media media--portrait category-tile__media">
+                {%- if item_image != blank -%}
+                  {{
+                    item_image
+                    | image_url: width: 900
+                    | image_tag:
+                      widths: '300, 450, 600, 750, 900',
+                      sizes: '(min-width: 1200px) 380px, (min-width: 750px) 33vw, 50vw',
+                      loading: 'lazy',
+                      alt: item_alt,
+                      class: 'category-tile__image'
+                  }}
+                {%- else -%}
+                  {{ placeholder_name | placeholder_svg_tag: 'placeholder-svg' }}
+                {%- endif -%}
+              </div>
+              <div class="category-tile__info">
+                <h2 class="category-tile__title">{{ item.title | escape }}</h2>
+                <span class="category-tile__cta">
+                  {{- 'collections.product_count' | t: count: item.all_products_count -}}
+                </span>
+              </div>
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+      <div class="empty-state">
+        <h2 class="empty-state__title">{{ 'collections.empty.title' | t }}</h2>
+        <p class="empty-state__text">{{ 'collections.empty.text' | t }}</p>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.main_list_collections.name",
+  "class": "section-main-list-collections",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.common.heading.label",
+      "default": "Our collections"
+    },
+    {
+      "type": "select",
+      "id": "sort",
+      "label": "t:sections.main_list_collections.settings.sort.label",
+      "options": [
+        {
+          "value": "alphabetical",
+          "label": "t:sections.main_list_collections.settings.sort.options.alphabetical"
+        },
+        {
+          "value": "products_high",
+          "label": "t:sections.main_list_collections.settings.sort.options.products_high"
+        },
+        {
+          "value": "products_low",
+          "label": "t:sections.main_list_collections.settings.sort.options.products_low"
+        }
+      ],
+      "default": "alphabetical"
+    }
+  ]
+}
+{% endschema %}

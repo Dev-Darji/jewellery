@@ -1,0 +1,71 @@
+{% doc %}
+  Address fields shared by the "add" and "edit" address forms.
+
+  @param {object} form - The customer_address form object
+  @param {string} suffix - Unique suffix for field ids (e.g. "new" or the address id)
+
+  @example
+  {% render 'customer-address-fields', form: form, suffix: 'new' %}
+{% enddoc %}
+<div class="customer-address__grid">
+  <div class="field">
+    <label class="field__label" for="AddressFirstName-{{ suffix }}">{{ 'customer.fields.first_name' | t }}</label>
+    <input id="AddressFirstName-{{ suffix }}" class="field__input" type="text" name="address[first_name]" value="{{ form.first_name | escape }}" autocomplete="given-name">
+  </div>
+  <div class="field">
+    <label class="field__label" for="AddressLastName-{{ suffix }}">{{ 'customer.fields.last_name' | t }}</label>
+    <input id="AddressLastName-{{ suffix }}" class="field__input" type="text" name="address[last_name]" value="{{ form.last_name | escape }}" autocomplete="family-name">
+  </div>
+  <div class="field field--full">
+    <label class="field__label" for="AddressCompany-{{ suffix }}">{{ 'customer.addresses.company' | t }}</label>
+    <input id="AddressCompany-{{ suffix }}" class="field__input" type="text" name="address[company]" value="{{ form.company | escape }}" autocomplete="organization">
+  </div>
+  <div class="field field--full">
+    <label class="field__label" for="AddressAddress1-{{ suffix }}">{{ 'customer.addresses.address1' | t }}</label>
+    <input id="AddressAddress1-{{ suffix }}" class="field__input" type="text" name="address[address1]" value="{{ form.address1 | escape }}" autocomplete="address-line1">
+  </div>
+  <div class="field field--full">
+    <label class="field__label" for="AddressAddress2-{{ suffix }}">{{ 'customer.addresses.address2' | t }}</label>
+    <input id="AddressAddress2-{{ suffix }}" class="field__input" type="text" name="address[address2]" value="{{ form.address2 | escape }}" autocomplete="address-line2">
+  </div>
+  <div class="field">
+    <label class="field__label" for="AddressCity-{{ suffix }}">{{ 'customer.addresses.city' | t }}</label>
+    <input id="AddressCity-{{ suffix }}" class="field__input" type="text" name="address[city]" value="{{ form.city | escape }}" autocomplete="address-level2">
+  </div>
+  <div class="field">
+    <label class="field__label" for="AddressZip-{{ suffix }}">{{ 'customer.addresses.zip' | t }}</label>
+    <input id="AddressZip-{{ suffix }}" class="field__input" type="text" name="address[zip]" value="{{ form.zip | escape }}" autocomplete="postal-code" autocapitalize="characters">
+  </div>
+  <div class="field">
+    <label class="field__label" for="AddressCountry-{{ suffix }}">{{ 'customer.addresses.country' | t }}</label>
+    <select
+      id="AddressCountry-{{ suffix }}"
+      class="field__input"
+      name="address[country]"
+      autocomplete="country"
+      data-country-select
+      data-province-target="AddressProvince-{{ suffix }}"
+      data-default="{{ form.country | escape }}"
+    >
+      {{ all_country_option_tags }}
+    </select>
+  </div>
+  <div class="field" data-province-wrap>
+    <label class="field__label" for="AddressProvince-{{ suffix }}">{{ 'customer.addresses.province' | t }}</label>
+    <select
+      id="AddressProvince-{{ suffix }}"
+      class="field__input"
+      name="address[province]"
+      autocomplete="address-level1"
+      data-default="{{ form.province | escape }}"
+    ></select>
+  </div>
+  <div class="field field--full">
+    <label class="field__label" for="AddressPhone-{{ suffix }}">{{ 'customer.addresses.phone' | t }}</label>
+    <input id="AddressPhone-{{ suffix }}" class="field__input" type="tel" name="address[phone]" value="{{ form.phone | escape }}" autocomplete="tel">
+  </div>
+  <div class="field field--checkbox field--full">
+    <input id="AddressDefault-{{ suffix }}" type="checkbox" name="address[default]" value="1"{% if form.set_as_default_checkbox contains 'checked' %} checked{% endif %}>
+    <label for="AddressDefault-{{ suffix }}">{{ 'customer.addresses.set_default' | t }}</label>
+  </div>
+</div>

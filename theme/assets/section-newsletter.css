@@ -1,0 +1,24 @@
+/* Newsletter: centred, narrow, calm. */
+
+.newsletter__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: calc(36rem + var(--gutter) * 2);
+}
+
+.newsletter__inner .section-heading {
+  margin-bottom: 2rem;
+}
+
+.newsletter__inner .newsletter-form {
+  width: 100%;
+}
+
+.newsletter__note {
+  margin-top: 1rem;
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  text-align: center;
+}

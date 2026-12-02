@@ -1,0 +1,118 @@
+{{ 'component-pages.css' | asset_url | stylesheet_tag }}
+
+{%- capture recover_form -%}
+  {%- form 'recover_customer_password' -%}
+    {%- if form.posted_successfully? -%}
+      {%- assign recover_active = true -%}
+      <p class="form-message form-message--success" role="status" tabindex="-1">
+        {%- render 'icon', icon: 'check' -%}
+        {{ 'customer.recover.success' | t }}
+      </p>
+    {%- elsif form.errors -%}
+      {%- assign recover_active = true -%}
+      {%- render 'form-errors', errors: form.errors -%}
+    {%- endif -%}
+    <div class="customer__fields">
+      <div class="field">
+        <label class="field__label" for="RecoverEmail">{{ 'customer.fields.email' | t }}</label>
+        <input
+          id="RecoverEmail"
+          class="field__input"
+          type="email"
+          name="email"
+          autocomplete="email"
+          autocapitalize="off"
+          spellcheck="false"
+          required
+          {% if form.errors %}
+            aria-invalid="true"
+          {% endif %}
+        >
+      </div>
+    </div>
+    <div class="customer__actions">
+      <button type="submit" class="button">{{ 'customer.recover.submit' | t }}</button>
+      <a href="{{ routes.account_login_url }}" class="customer__link">{{ 'customer.recover.cancel' | t }}</a>
+    </div>
+  {%- endform -%}
+{%- endcapture -%}
+
+<div class="container customer customer--narrow customer-login">
+  <header class="page-header">
+    <h1 class="page-header__title">{{ 'customer.login.title' | t }}</h1>
+  </header>
+
+  <div class="customer__panel customer-login__main" id="login">
+    {%- form 'customer_login', novalidate: 'novalidate' -%}
+      {%- render 'form-errors', errors: form.errors -%}
+      <div class="customer__fields">
+        <div class="field">
+          <label class="field__label" for="LoginEmail">{{ 'customer.fields.email' | t }}</label>
+          <input
+            id="LoginEmail"
+            class="field__input"
+            type="email"
+            name="customer[email]"
+            autocomplete="email"
+            autocapitalize="off"
+            spellcheck="false"
+            required
+            {% if form.errors contains 'form' %}
+              aria-invalid="true"
+            {% endif %}
+          >
+        </div>
+        {%- if form.password_needed -%}
+          <div class="field">
+            <label class="field__label" for="LoginPassword">{{ 'customer.fields.password' | t }}</label>
+            <input
+              id="LoginPassword"
+              class="field__input"
+              type="password"
+              name="customer[password]"
+              autocomplete="current-password"
+              required
+              {% if form.errors contains 'form' %}
+                aria-invalid="true"
+              {% endif %}
+            >
+          </div>
+        {%- endif -%}
+      </div>
+      <div class="customer__actions">
+        <button type="submit" class="button">{{ 'customer.login.submit' | t }}</button>
+        {%- if form.password_needed -%}
+          <a href="#recover" class="customer__link">{{ 'customer.login.forgot' | t }}</a>
+        {%- endif -%}
+      </div>
+    {%- endform -%}
+
+    <p class="customer__intro customer-login__register">
+      {{ 'customer.login.new_customer' | t }}
+      <a href="{{ routes.account_register_url }}" class="customer__link">{{ 'customer.login.create_account' | t }}</a>
+    </p>
+  </div>
+
+  <div class="customer__panel customer-login__recover{% if recover_active %} is-active{% endif %}" id="recover">
+    <h2 class="customer__heading">{{ 'customer.recover.title' | t }}</h2>
+    <p class="customer__intro">{{ 'customer.recover.text' | t }}</p>
+    {{ recover_form }}
+  </div>
+
+  {%- if shop.checkout.guest_login -%}
+    <div class="customer__panel">
+      <h2 class="customer__heading">{{ 'customer.login.guest_title' | t }}</h2>
+      {%- form 'guest_login' -%}
+        <button type="submit" class="button button--secondary">{{ 'customer.login.guest_continue' | t }}</button>
+      {%- endform -%}
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.customers.login",
+  "class": "section-main-login",
+  "settings": []
+}
+{% endschema %}

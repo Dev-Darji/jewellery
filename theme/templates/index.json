@@ -1,0 +1,209 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {
+        "overlay_opacity": 25,
+        "height": "large",
+        "text_position": "center",
+        "eyebrow": "BIS Hallmarked gold and certified diamonds",
+        "heading": "Made to be worn for a lifetime",
+        "text": "Handcrafted 22K and 18K gold jewellery for weddings, festivals and the everyday moments in between.",
+        "button_label_1": "Explore the collection",
+        "button_link_1": "/collections/all",
+        "button_label_2": "Enquire on WhatsApp",
+        "button_2_whatsapp": true
+      }
+    },
+    "categories": {
+      "type": "category-tiles",
+      "blocks": {
+        "tile-rings": { "type": "tile", "settings": { "title": "Rings" } },
+        "tile-necklaces": { "type": "tile", "settings": { "title": "Necklaces" } },
+        "tile-earrings": { "type": "tile", "settings": { "title": "Earrings" } },
+        "tile-bracelets": { "type": "tile", "settings": { "title": "Bracelets" } },
+        "tile-bangles": { "type": "tile", "settings": { "title": "Bangles" } }
+      },
+      "block_order": ["tile-rings", "tile-necklaces", "tile-earrings", "tile-bracelets", "tile-bangles"],
+      "settings": {
+        "eyebrow": "Collections",
+        "heading": "Shop by category",
+        "background": "default"
+      }
+    },
+    "featured": {
+      "type": "featured-collection",
+      "settings": {
+        "eyebrow": "New arrivals",
+        "heading": "Freshly finished in our workshop",
+        "products_to_show": 8,
+        "columns_desktop": "4",
+        "show_view_all": true,
+        "view_all_label": "View all",
+        "background": "default"
+      }
+    },
+    "promises": {
+      "type": "brand-promises",
+      "blocks": {
+        "promise-hallmark": {
+          "type": "promise",
+          "settings": {
+            "icon": "hallmark",
+            "title": "BIS Hallmarked",
+            "text": "Every gold piece carries the BIS hallmark, your guarantee of the purity you pay for."
+          }
+        },
+        "promise-handcrafted": {
+          "type": "promise",
+          "settings": {
+            "icon": "sparkle",
+            "title": "Handcrafted designs",
+            "text": "Shaped, set and polished by karigars with decades at the bench, never mass-cast."
+          }
+        },
+        "promise-exchange": {
+          "type": "promise",
+          "settings": {
+            "icon": "exchange",
+            "title": "Lifetime exchange",
+            "text": "Exchange your jewellery with us at the prevailing gold rate, for as long as you own it."
+          }
+        },
+        "promise-delivery": {
+          "type": "promise",
+          "settings": {
+            "icon": "shield",
+            "title": "Insured delivery",
+            "text": "Fully insured, tamper-proof packaging to your door, anywhere in India."
+          }
+        }
+      },
+      "block_order": ["promise-hallmark", "promise-handcrafted", "promise-exchange", "promise-delivery"],
+      "settings": {
+        "eyebrow": "Our promise",
+        "heading": "Why families choose us",
+        "background": "soft"
+      }
+    },
+    "craft": {
+      "type": "craftsmanship",
+      "blocks": {
+        "stat-purity": { "type": "stat", "settings": { "value": "22K & 18K", "label": "Hallmarked gold only" } },
+        "stat-hours": { "type": "stat", "settings": { "value": "40+ hours", "label": "At the bench for a bridal set" } },
+        "stat-exchange": { "type": "stat", "settings": { "value": "Lifetime", "label": "Exchange on every piece" } }
+      },
+      "block_order": ["stat-purity", "stat-hours", "stat-exchange"],
+      "settings": {
+        "image_position": "left",
+        "eyebrow": "Our craft",
+        "heading": "Made slowly, by hand, to last for generations",
+        "text": "<p>Each design begins as a pencil sketch and is finished by a single karigar, from shaping the gold to setting every stone. We work only in BIS hallmarked 22K and 18K gold and independently certified diamonds, so the piece you hand down is exactly what we promised.</p>",
+        "button_label": "Read our story",
+        "background": "default"
+      }
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "blocks": {
+        "quote-1": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "The bridal set was finished exactly as we sketched it together. The hallmark, the weight, every detail was explained before we paid.",
+            "name": "Ananya R.",
+            "city": "Ahmedabad"
+          }
+        },
+        "quote-2": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "I ordered diamond studs for my mother's sixtieth. They arrived insured, beautifully packed and a day early.",
+            "name": "Karan M.",
+            "city": "Pune"
+          }
+        },
+        "quote-3": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "We exchanged an old chain for new Diwali bangles. The rate was fair and nothing was rushed.",
+            "name": "Meera S.",
+            "city": "Jaipur"
+          }
+        }
+      },
+      "block_order": ["quote-1", "quote-2", "quote-3"],
+      "settings": {
+        "eyebrow": "In their words",
+        "heading": "Worn at weddings, festivals and every day",
+        "background": "soft"
+      }
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "q-hallmark": {
+          "type": "question",
+          "settings": {
+            "question": "Is your gold jewellery hallmarked?",
+            "answer": "<p>Yes. Every gold piece carries the BIS hallmark with its purity grade and unique HUID number, which you can verify on the BIS CARE app.</p>"
+          }
+        },
+        "q-price": {
+          "type": "question",
+          "settings": {
+            "question": "How is the price of a piece worked out?",
+            "answer": "<p>Prices are based on the weight of gold, the day's gold rate, stone value and making charges. The breakdown is shared with your invoice.</p>"
+          }
+        },
+        "q-exchange": {
+          "type": "question",
+          "settings": {
+            "question": "Do you offer lifetime exchange?",
+            "answer": "<p>Yes. You can exchange any piece bought from us at the prevailing gold rate. Bring the invoice and certificate with you.</p>"
+          }
+        },
+        "q-delivery": {
+          "type": "question",
+          "settings": {
+            "question": "How do you deliver, and is it insured?",
+            "answer": "<p>Orders ship fully insured in tamper-proof packaging. Most cities receive their order within 3 to 7 working days.</p>"
+          }
+        },
+        "q-resize": {
+          "type": "question",
+          "settings": {
+            "question": "Can I get a ring resized?",
+            "answer": "<p>Most gold rings can be resized once free of charge within 30 days. Rings with stones all round may need a new piece made.</p>"
+          }
+        },
+        "q-custom": {
+          "type": "question",
+          "settings": {
+            "question": "Can you make a custom design for a wedding?",
+            "answer": "<p>Yes. Share a sketch or photo on WhatsApp and we'll suggest designs, weight and a timeline. Bridal pieces usually take 3 to 5 weeks.</p>"
+          }
+        }
+      },
+      "block_order": ["q-hallmark", "q-price", "q-exchange", "q-delivery", "q-resize", "q-custom"],
+      "settings": {
+        "eyebrow": "Questions",
+        "heading": "Before you buy",
+        "text": "<p>Can't find your answer? Our team replies on WhatsApp within working hours.</p>",
+        "show_whatsapp": true,
+        "background": "default"
+      }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "eyebrow": "Stay close",
+        "heading": "First look at new collections",
+        "text": "<p>Bridal edits, festive launches and private previews before they reach the store.</p>",
+        "button_label": "Subscribe",
+        "note": "One email a month. Unsubscribe any time.",
+        "background": "soft"
+      }
+    }
+  },
+  "order": ["hero", "categories", "featured", "promises", "craft", "testimonials", "faq", "newsletter"]
+}

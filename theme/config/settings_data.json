@@ -1,0 +1,36 @@
+{
+  "current": "Default",
+  "presets": {
+    "Default": {
+      "brand_name": "",
+      "tagline": "Fine jewellery, handcrafted in India",
+      "logo_width": 140,
+      "color_bg": "#FFFFFF",
+      "color_bg_soft": "#FAF8F5",
+      "color_text": "#1C1C1C",
+      "color_text_muted": "#6B6B6B",
+      "color_line": "#EAE4DA",
+      "color_accent": "#B8975A",
+      "color_accent_hover": "#9C7A3F",
+      "heading_scale": 100,
+      "body_scale": 100,
+      "store_phone": "",
+      "store_email": "",
+      "store_address": "",
+      "opening_hours": "Mon to Sat, 11 am to 8 pm",
+      "whatsapp_enabled": true,
+      "whatsapp_number": "",
+      "whatsapp_float": true,
+      "whatsapp_message": "",
+      "social_instagram": "",
+      "social_facebook": "",
+      "social_youtube": "",
+      "social_pinterest": "",
+      "cart_type": "drawer",
+      "cart_show_note": true,
+      "cart_free_shipping": false,
+      "cart_free_shipping_threshold": 25000,
+      "card_show_secondary_image": true
+    }
+  }
+}

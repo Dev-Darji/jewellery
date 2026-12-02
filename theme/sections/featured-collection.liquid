@@ -1,0 +1,152 @@
+{%- liquid
+  assign featured = section.settings.collection
+  assign limit = section.settings.products_to_show
+
+  assign section_class = 'section featured-collection'
+  if section.settings.background == 'soft'
+    assign section_class = section_class | append: ' section--soft'
+  endif
+
+  assign grid_class = 'product-grid'
+  if section.settings.columns_desktop == '4'
+    assign grid_class = grid_class | append: ' product-grid--4'
+  endif
+
+  if featured != blank
+    assign view_all_url = featured.url
+  else
+    assign view_all_url = routes.all_products_collection_url
+  endif
+
+  assign view_all_label = ''
+  if section.settings.show_view_all
+    assign view_all_label = section.settings.view_all_label
+  endif
+
+  if section.settings.columns_desktop == '4'
+    assign card_sizes = '(min-width: 1200px) 280px, (min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw'
+  else
+    assign card_sizes = '(min-width: 1200px) 380px, (min-width: 750px) 33vw, 50vw'
+  endif
+-%}
+
+<section class="{{ section_class }}">
+  <div class="container">
+    {%- render 'section-heading',
+      eyebrow: section.settings.eyebrow,
+      heading: section.settings.heading,
+      text: section.settings.text,
+      align: 'left',
+      link_label: view_all_label,
+      link_url: view_all_url
+    -%}
+
+    <ul class="{{ grid_class }}" role="list">
+      {%- if featured != blank and featured.products_count > 0 -%}
+        {%- for product in featured.products limit: limit -%}
+          <li>{%- render 'product-card', product: product, sizes: card_sizes -%}</li>
+        {%- endfor -%}
+      {%- else -%}
+        {%- liquid
+          assign placeholder_count = limit
+          if placeholder_count > 8
+            assign placeholder_count = 8
+          endif
+        -%}
+        {%- for i in (1..placeholder_count) -%}
+          {%- assign placeholder_number = forloop.index0 | modulo: 6 | plus: 1 -%}
+          <li>{%- render 'product-card', placeholder_index: placeholder_number, sizes: card_sizes -%}</li>
+        {%- endfor -%}
+      {%- endif -%}
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.featured_collection.name",
+  "class": "section-featured-collection",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.common.eyebrow.label",
+      "default": "New arrivals"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.common.heading.label",
+      "default": "Freshly finished in our workshop"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.common.text.label"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:sections.featured_collection.settings.collection.label"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "label": "t:sections.featured_collection.settings.products_to_show.label",
+      "default": 8
+    },
+    {
+      "type": "select",
+      "id": "columns_desktop",
+      "label": "t:sections.featured_collection.settings.columns_desktop.label",
+      "options": [
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        }
+      ],
+      "default": "4"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "t:sections.featured_collection.settings.show_view_all.label",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "t:sections.featured_collection.settings.view_all_label.label",
+      "default": "View all"
+    },
+    {
+      "type": "select",
+      "id": "background",
+      "label": "t:sections.common.background.label",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:sections.common.background.options.default"
+        },
+        {
+          "value": "soft",
+          "label": "t:sections.common.background.options.soft"
+        }
+      ],
+      "default": "default"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.featured_collection.presets.name"
+    }
+  ]
+}
+{% endschema %}

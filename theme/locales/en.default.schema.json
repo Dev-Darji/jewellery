@@ -1,0 +1,759 @@
+{
+  "settings_schema": {
+    "brand": {
+      "name": "Brand",
+      "settings": {
+        "brand_name": {
+          "label": "Brand name",
+          "info": "Shown in the header, footer and WhatsApp messages. Leave blank to use your store name."
+        },
+        "tagline": {
+          "label": "Tagline"
+        },
+        "logo": {
+          "label": "Logo",
+          "info": "Optional. Without a logo, the brand name is set in the heading font."
+        },
+        "logo_width": {
+          "label": "Logo width"
+        },
+        "favicon": {
+          "label": "Favicon",
+          "info": "Square image, at least 64 x 64 px."
+        }
+      }
+    },
+    "colors": {
+      "name": "Colours",
+      "settings": {
+        "paragraph": {
+          "content": "Keep the page mostly white, with charcoal text and gold only as a small accent."
+        },
+        "color_bg": {
+          "label": "Background"
+        },
+        "color_bg_soft": {
+          "label": "Soft background"
+        },
+        "color_text": {
+          "label": "Text"
+        },
+        "color_text_muted": {
+          "label": "Secondary text"
+        },
+        "color_line": {
+          "label": "Lines and borders"
+        },
+        "color_accent": {
+          "label": "Accent (gold)"
+        },
+        "color_accent_hover": {
+          "label": "Accent hover"
+        }
+      }
+    },
+    "typography": {
+      "name": "Typography",
+      "settings": {
+        "paragraph": {
+          "content": "Headings use Cormorant Garamond and body text uses Jost, loaded from Google Fonts."
+        },
+        "heading_scale": {
+          "label": "Heading size"
+        },
+        "body_scale": {
+          "label": "Body text size"
+        }
+      }
+    },
+    "contact": {
+      "name": "Contact details",
+      "settings": {
+        "paragraph": {
+          "content": "Shown in the footer and contact page. Phone and email fall back to your store details in Settings > General."
+        },
+        "store_phone": {
+          "label": "Phone"
+        },
+        "store_email": {
+          "label": "Email"
+        },
+        "store_address": {
+          "label": "Store address"
+        },
+        "opening_hours": {
+          "label": "Opening hours"
+        }
+      }
+    },
+    "whatsapp": {
+      "name": "WhatsApp",
+      "settings": {
+        "whatsapp_enabled": {
+          "label": "Show WhatsApp buttons"
+        },
+        "whatsapp_number": {
+          "label": "WhatsApp number",
+          "info": "Country code and number, without + or spaces. Example: 919876543210"
+        },
+        "whatsapp_float": {
+          "label": "Show floating button on every page"
+        },
+        "whatsapp_message": {
+          "label": "Default message",
+          "info": "Prefilled for general chats. Leave blank to use a standard greeting with your brand name."
+        }
+      }
+    },
+    "social": {
+      "name": "Social media",
+      "settings": {
+        "social_instagram": {
+          "label": "Instagram",
+          "info": "Full link, for example https://instagram.com/yourbrand"
+        },
+        "social_facebook": {
+          "label": "Facebook"
+        },
+        "social_youtube": {
+          "label": "YouTube"
+        },
+        "social_pinterest": {
+          "label": "Pinterest"
+        }
+      }
+    },
+    "cart": {
+      "name": "Cart",
+      "settings": {
+        "cart_type": {
+          "label": "Cart type",
+          "options": {
+            "drawer": "Drawer",
+            "page": "Page"
+          }
+        },
+        "cart_show_note": {
+          "label": "Allow order notes"
+        },
+        "cart_free_shipping": {
+          "label": "Show free shipping progress"
+        },
+        "cart_free_shipping_threshold": {
+          "label": "Free shipping threshold",
+          "info": "Order value in rupees. Match this to your shipping rates in Settings > Shipping and delivery."
+        }
+      }
+    },
+    "product_cards": {
+      "name": "Product cards",
+      "settings": {
+        "card_show_secondary_image": {
+          "label": "Show second image on hover"
+        }
+      }
+    }
+  },
+  "sections": {
+    "announcement_bar": {
+      "name": "Announcement bar",
+      "settings": {
+        "text": {
+          "label": "Text"
+        },
+        "link": {
+          "label": "Link"
+        },
+        "style": {
+          "label": "Style",
+          "options": {
+            "dark": "Charcoal",
+            "soft": "Soft ivory",
+            "accent": "Gold"
+          }
+        },
+        "dismissible": {
+          "label": "Let visitors close it",
+          "info": "Closed bars stay hidden until you change the text."
+        }
+      },
+      "presets": {
+        "name": "Announcement bar"
+      }
+    },
+    "header": {
+      "name": "Header",
+      "settings": {
+        "menu": {
+          "label": "Menu",
+          "info": "Add a third level of links to a collection to turn its dropdown into a mega menu."
+        },
+        "sticky": {
+          "label": "Keep header visible on scroll"
+        },
+        "header_home": {
+          "content": "Home page"
+        },
+        "transparent_on_home": {
+          "label": "Transparent over the hero",
+          "info": "Applies when a hero is the first section on the home page. The header turns white on scroll."
+        },
+        "logo_overlay": {
+          "label": "Light logo for the transparent header",
+          "info": "Optional. Use a white version of your logo so it reads well over hero images."
+        },
+        "header_icons": {
+          "content": "Icons"
+        },
+        "show_account": {
+          "label": "Show account icon",
+          "info": "Only shown when customer accounts are turned on in Settings > Customer accounts."
+        },
+        "show_whatsapp": {
+          "label": "Show WhatsApp icon"
+        }
+      }
+    },
+    "footer": {
+      "name": "Footer",
+      "settings": {
+        "header_newsletter": {
+          "content": "Newsletter"
+        },
+        "show_newsletter": {
+          "label": "Show newsletter sign-up",
+          "info": "Subscribers appear in Customers with the tag \"newsletter\"."
+        },
+        "newsletter_heading": {
+          "label": "Heading"
+        },
+        "newsletter_text": {
+          "label": "Text"
+        },
+        "header_brand": {
+          "content": "Brand"
+        },
+        "brand_text": {
+          "label": "Brand text"
+        },
+        "show_social": {
+          "label": "Show social icons",
+          "info": "Add your profile links in Theme settings > Social media."
+        },
+        "header_menus": {
+          "content": "Menus"
+        },
+        "heading_1": {
+          "label": "First menu heading"
+        },
+        "menu_1": {
+          "label": "First menu"
+        },
+        "heading_2": {
+          "label": "Second menu heading"
+        },
+        "menu_2": {
+          "label": "Second menu"
+        },
+        "header_contact": {
+          "content": "Contact"
+        },
+        "show_contact": {
+          "label": "Show contact details",
+          "info": "Edit them in Theme settings > Contact details."
+        },
+        "contact_heading": {
+          "label": "Contact heading"
+        },
+        "header_bottom": {
+          "content": "Bottom bar"
+        },
+        "bis_note": {
+          "label": "Hallmark note"
+        },
+        "show_policies": {
+          "label": "Show policy links"
+        },
+        "show_payment_icons": {
+          "label": "Show payment icons"
+        },
+        "hide_newsletter_on_home": {
+          "label": "Hide newsletter on the home page",
+          "info": "Avoids showing two sign-up forms when the home page already has a Newsletter section."
+        }
+      }
+    },
+    "hero": {
+      "name": "Hero",
+      "settings": {
+        "image": {
+          "label": "Image",
+          "info": "Landscape, at least 2400 px wide. Soft natural light and a calm background work best."
+        },
+        "overlay_opacity": {
+          "label": "Image overlay",
+          "info": "Darkens the image so the text stays readable."
+        },
+        "height": {
+          "label": "Height",
+          "options": {
+            "medium": "Medium",
+            "large": "Large",
+            "full": "Full screen"
+          }
+        },
+        "text_position": {
+          "label": "Text position",
+          "options": {
+            "center": "Centre",
+            "left": "Left",
+            "bottom_left": "Bottom left"
+          }
+        },
+        "header_content": {
+          "content": "Text"
+        },
+        "eyebrow": {
+          "label": "Small heading"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "header_buttons": {
+          "content": "Buttons"
+        },
+        "button_label_1": {
+          "label": "First button label"
+        },
+        "button_link_1": {
+          "label": "First button link"
+        },
+        "button_label_2": {
+          "label": "Second button label"
+        },
+        "button_2_whatsapp": {
+          "label": "Second button opens WhatsApp",
+          "info": "Uses the number in Theme settings > WhatsApp. Turn off to use the link below."
+        },
+        "button_link_2": {
+          "label": "Second button link"
+        },
+        "video": {
+          "label": "Background video",
+          "info": "Optional. Plays muted on loop in place of the image. Keep it short (under 15 seconds) and light (under 5 MB). The image is shown to visitors who prefer reduced motion."
+        }
+      },
+      "presets": {
+        "name": "Hero"
+      }
+    },
+    "main_password": {
+      "name": "Password page",
+      "settings": {
+        "eyebrow": {
+          "label": "Small heading"
+        },
+        "heading": {
+          "label": "Heading"
+        },
+        "show_newsletter": {
+          "label": "Show email sign-up"
+        },
+        "newsletter_button": {
+          "label": "Sign-up button label"
+        }
+      }
+    },
+    "common": {
+      "eyebrow": {
+        "label": "Eyebrow"
+      },
+      "heading": {
+        "label": "Heading"
+      },
+      "text": {
+        "label": "Text"
+      },
+      "background": {
+        "label": "Background",
+        "options": {
+          "default": "White",
+          "soft": "Soft ivory"
+        }
+      },
+      "button_label": {
+        "label": "Button label"
+      },
+      "button_link": {
+        "label": "Button link"
+      }
+    },
+    "brand_promises": {
+      "name": "Brand promises",
+      "blocks": {
+        "promise": {
+          "name": "Promise",
+          "settings": {
+            "icon": {
+              "label": "Icon",
+              "options": {
+                "hallmark": "Hallmark",
+                "sparkle": "Sparkle",
+                "exchange": "Exchange",
+                "shield": "Shield",
+                "truck": "Delivery",
+                "gem": "Gem",
+                "heart": "Heart"
+              }
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Brand promises"
+      }
+    },
+    "cart_drawer": {
+      "name": "Cart drawer"
+    },
+    "category_tiles": {
+      "name": "Category tiles",
+      "blocks": {
+        "tile": {
+          "name": "Category",
+          "settings": {
+            "collection": {
+              "label": "Collection"
+            },
+            "title": {
+              "label": "Title",
+              "info": "Leave blank to use the collection title."
+            },
+            "image": {
+              "label": "Image",
+              "info": "Leave blank to use the collection image. Portrait images (4:5) work best."
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Category tiles"
+      }
+    },
+    "craftsmanship": {
+      "name": "Craftsmanship story",
+      "settings": {
+        "image": {
+          "label": "Image",
+          "info": "A close-up of hands at work or a finished piece. Portrait images work best."
+        },
+        "image_position": {
+          "label": "Image position on desktop",
+          "options": {
+            "left": "Left",
+            "right": "Right"
+          }
+        }
+      },
+      "blocks": {
+        "stat": {
+          "name": "Highlight",
+          "settings": {
+            "value": {
+              "label": "Value"
+            },
+            "label": {
+              "label": "Label"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Craftsmanship story"
+      }
+    },
+    "faq": {
+      "name": "FAQ",
+      "settings": {
+        "show_whatsapp": {
+          "label": "Show WhatsApp link below the questions"
+        }
+      },
+      "blocks": {
+        "question": {
+          "name": "Question",
+          "settings": {
+            "question": {
+              "label": "Question"
+            },
+            "answer": {
+              "label": "Answer"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "FAQ"
+      }
+    },
+    "featured_collection": {
+      "name": "Featured collection",
+      "settings": {
+        "collection": {
+          "label": "Collection"
+        },
+        "products_to_show": {
+          "label": "Products to show"
+        },
+        "columns_desktop": {
+          "label": "Columns on desktop"
+        },
+        "show_view_all": {
+          "label": "Show \"View all\" link"
+        },
+        "view_all_label": {
+          "label": "\"View all\" label"
+        }
+      },
+      "presets": {
+        "name": "Featured collection"
+      }
+    },
+    "newsletter": {
+      "name": "Newsletter",
+      "settings": {
+        "note": {
+          "label": "Small print"
+        }
+      },
+      "presets": {
+        "name": "Newsletter"
+      }
+    },
+    "testimonials": {
+      "name": "Testimonials",
+      "blocks": {
+        "testimonial": {
+          "name": "Testimonial",
+          "settings": {
+            "quote": {
+              "label": "Quote"
+            },
+            "name": {
+              "label": "Customer name"
+            },
+            "city": {
+              "label": "City"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Testimonials"
+      }
+    },
+    "main_404": {
+      "name": "404 page",
+      "settings": {
+        "collections": {
+          "label": "Suggested collections"
+        }
+      }
+    },
+    "main_article": {
+      "name": "Article",
+      "settings": {
+        "show_author": {
+          "label": "Show author"
+        }
+      }
+    },
+    "main_blog": {
+      "name": "Blog",
+      "settings": {
+        "articles_per_page": {
+          "label": "Articles per page"
+        },
+        "show_tags": {
+          "label": "Show tag filter"
+        }
+      }
+    },
+    "main_cart": {
+      "name": "Cart",
+      "settings": {
+        "show_whatsapp": {
+          "label": "Show WhatsApp help link"
+        }
+      }
+    },
+    "main_collection": {
+      "name": "Collection",
+      "settings": {
+        "products_per_page": {
+          "label": "Products per page"
+        },
+        "description_position": {
+          "label": "Collection description",
+          "info": "Long, keyword-rich descriptions read better below the products.",
+          "options": {
+            "top": "Above products",
+            "bottom": "Below products"
+          }
+        },
+        "show_image": {
+          "label": "Show collection image"
+        },
+        "enable_filters": {
+          "label": "Enable filtering",
+          "info": "Set up filters in the Shopify admin under Search & Discovery."
+        },
+        "enable_sorting": {
+          "label": "Enable sorting"
+        }
+      }
+    },
+    "main_contact_form": {
+      "name": "Contact page",
+      "settings": {
+        "heading": {
+          "info": "Shown as the page's main heading."
+        },
+        "intro": {
+          "label": "Introduction"
+        },
+        "form_heading": {
+          "label": "Form heading"
+        },
+        "details_heading": {
+          "label": "Store details heading"
+        },
+        "map_query": {
+          "label": "Map location",
+          "info": "Store address or name as you would type it into Google Maps. Leave blank to hide the map."
+        },
+        "header_seo": {
+          "content": "Local SEO"
+        },
+        "opening_hours_schema": {
+          "label": "Opening hours for search engines",
+          "info": "Format: Mo-Sa 11:00-20:00. Separate multiple ranges with a comma."
+        },
+        "price_range": {
+          "label": "Price range for search engines"
+        }
+      }
+    },
+    "main_list_collections": {
+      "name": "Collections list",
+      "settings": {
+        "sort": {
+          "label": "Sort collections",
+          "options": {
+            "alphabetical": "Alphabetically, A-Z",
+            "products_high": "Product count, high to low",
+            "products_low": "Product count, low to high"
+          }
+        }
+      }
+    },
+    "main_page": {
+      "name": "Page"
+    },
+    "main_product": {
+      "name": "Product information",
+      "settings": {
+        "picker_type": {
+          "label": "Variant picker",
+          "info": "Buttons suit short options such as metal or size. Dropdowns suit long lists.",
+          "options": {
+            "buttons": "Buttons",
+            "dropdown": "Dropdown"
+          }
+        },
+        "show_eyebrow": {
+          "label": "Show collection name above the title"
+        },
+        "show_sku": {
+          "label": "Show SKU"
+        },
+        "header_trust": {
+          "content": "Trust points"
+        },
+        "show_trust": {
+          "label": "Show trust points"
+        },
+        "trust_1": {
+          "label": "Trust point 1"
+        },
+        "trust_2": {
+          "label": "Trust point 2"
+        },
+        "trust_3": {
+          "label": "Trust point 3"
+        }
+      },
+      "blocks": {
+        "accordion": {
+          "name": "Collapsible tab",
+          "settings": {
+            "source": {
+              "label": "Content",
+              "options": {
+                "details": "Product specifications (metafields)",
+                "description": "Product description",
+                "custom": "Custom text"
+              }
+            },
+            "content": {
+              "label": "Custom text",
+              "info": "Used when Content is set to Custom text."
+            },
+            "open": {
+              "label": "Open by default"
+            }
+          }
+        }
+      }
+    },
+    "main_search": {
+      "name": "Search results",
+      "settings": {
+        "results_per_page": {
+          "label": "Results per page"
+        }
+      }
+    },
+    "predictive_search": {
+      "name": "Predictive search"
+    },
+    "related_products": {
+      "name": "Related products",
+      "settings": {
+        "intent": {
+          "label": "Recommendation type",
+          "info": "Complementary products are set up in the Search & Discovery app.",
+          "options": {
+            "related": "Related",
+            "complementary": "Complementary"
+          }
+        }
+      },
+      "presets": {
+        "name": "Related products"
+      }
+    },
+    "customers": {
+      "login": "Customer login",
+      "register": "Customer registration",
+      "account": "Customer account",
+      "order": "Customer order",
+      "addresses": "Customer addresses",
+      "activate": "Activate account",
+      "reset": "Reset password"
+    }
+  }
+}

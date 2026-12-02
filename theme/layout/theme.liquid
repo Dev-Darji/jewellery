@@ -1,0 +1,69 @@
+<!doctype html>
+<html class="no-js" lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="{{ settings.color_bg | default: '#FFFFFF' }}">
+
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 64, height: 64 }}">
+    {%- endif -%}
+
+    {%- comment -%}
+      Shopify already outputs hreflang alternates for published languages, sitemap.xml and robots.txt,
+      so they are not repeated here.
+    {%- endcomment -%}
+    {% render 'meta-tags' %}
+
+    <script>
+      document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
+      try {
+        var dismissed = localStorage.getItem('announcement-dismissed');
+        if (dismissed) document.documentElement.setAttribute('data-announcement-dismissed', dismissed);
+      } catch (e) {}
+      window.routes = {
+        root: {{ routes.root_url | json }},
+        cart_url: {{ routes.cart_url | json }},
+        cart_add_url: {{ routes.cart_add_url | json }},
+        cart_change_url: {{ routes.cart_change_url | json }},
+        cart_update_url: {{ routes.cart_update_url | json }},
+        predictive_search_url: {{ routes.predictive_search_url | json }}
+      };
+      window.themeStrings = {
+        cartError: {{ 'cart.error' | t | json }},
+        added: {{ 'products.added' | t | json }},
+        viewCart: {{ 'cart.view' | t | json }},
+        searchLoading: {{ 'search.loading' | t | json }}
+      };
+    </script>
+    <script src="{{ 'theme.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'cart.js' | asset_url }}" defer="defer"></script>
+
+    {{ content_for_header }}
+
+    {% render 'head-styles' %}
+  </head>
+
+  <body class="template-{{ template.name | handle }}{% if template.suffix != blank %} template-{{ template.suffix | handle }}{% endif %}">
+    <a class="skip-link" href="#MainContent">{{ 'accessibility.skip_to_content' | t }}</a>
+
+    {% sections 'header-group' %}
+
+    <main id="MainContent" class="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+
+    {%- unless template.name == 'cart' -%}
+      {% section 'cart-drawer' %}
+    {%- endunless -%}
+
+    {% render 'whatsapp-float' %}
+
+    {%- if template.name == 'index' -%}
+      {% render 'json-ld-organization' %}
+    {%- endif -%}
+  </body>
+</html>

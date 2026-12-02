@@ -1,0 +1,93 @@
+{%- if predictive_search.performed -%}
+  {%- liquid
+    assign result_products = predictive_search.resources.products
+    assign result_collections = predictive_search.resources.collections
+    assign result_queries = predictive_search.resources.queries
+    assign result_pages = predictive_search.resources.pages
+    assign total = result_products.size | plus: result_collections.size | plus: result_pages.size
+    assign terms_escaped = predictive_search.terms | escape
+  -%}
+  <div class="predictive-search__inner">
+    <span hidden data-predictive-count data-text="{{ 'search.predictive.count' | t: count: total }}"></span>
+
+    {%- if total > 0 or result_queries.size > 0 -%}
+      <div class="predictive-search__grid">
+        <div class="predictive-search__aside">
+          {%- if result_queries.size > 0 -%}
+            <h3 class="predictive-search__heading">{{ 'search.predictive.suggestions' | t }}</h3>
+            <ul class="predictive-search__list" role="list">
+              {%- for query in result_queries -%}
+                <li><a href="{{ query.url }}">{{ query.styled_text }}</a></li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+
+          {%- if result_collections.size > 0 -%}
+            <h3 class="predictive-search__heading">{{ 'search.predictive.collections' | t }}</h3>
+            <ul class="predictive-search__list" role="list">
+              {%- for item in result_collections -%}
+                <li><a href="{{ item.url }}">{{ item.title | escape }}</a></li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+
+          {%- if result_pages.size > 0 -%}
+            <h3 class="predictive-search__heading">{{ 'search.predictive.pages' | t }}</h3>
+            <ul class="predictive-search__list" role="list">
+              {%- for item in result_pages -%}
+                <li><a href="{{ item.url }}">{{ item.title | escape }}</a></li>
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </div>
+
+        {%- if result_products.size > 0 -%}
+          <div class="predictive-search__main">
+            <h3 class="predictive-search__heading">{{ 'search.predictive.products' | t }}</h3>
+            <ul class="predictive-search__products" role="list">
+              {%- for item in result_products -%}
+                {%- assign item_alt = item.featured_media.alt | default: item.title -%}
+                <li>
+                  <a href="{{ item.url }}" class="predictive-search__product">
+                    <span class="media media--portrait predictive-search__thumb">
+                      {%- if item.featured_media != blank -%}
+                        {{
+                          item.featured_media
+                          | image_url: width: 240
+                          | image_tag: widths: '120, 180, 240', sizes: '72px', loading: 'lazy', alt: item_alt
+                        }}
+                      {%- else -%}
+                        {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                      {%- endif -%}
+                    </span>
+                    <span class="predictive-search__product-info">
+                      <span class="predictive-search__product-title">{{ item.title | escape }}</span>
+                      {%- render 'price', product: item -%}
+                    </span>
+                  </a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <a
+        href="{{ routes.search_url }}?q={{ predictive_search.terms | url_encode }}&options%5Bprefix%5D=last"
+        class="link-arrow predictive-search__all"
+      >
+        {{- 'search.predictive.view_all' | t: terms: terms_escaped -}}
+        {%- render 'icon', icon: 'arrow-right' -%}
+      </a>
+    {%- else -%}
+      <p class="predictive-search__empty">{{ 'search.predictive.no_results' | t: terms: terms_escaped }}</p>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.predictive_search.name",
+  "settings": []
+}
+{% endschema %}

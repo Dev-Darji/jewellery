@@ -1,0 +1,99 @@
+{% doc %}
+  Product card: 4:5 portrait image, optional second image on hover, title and price.
+  Without a product it renders an elegant placeholder card.
+
+  @param {product} [product] - Product to show
+  @param {string} [sizes] - Image sizes attribute (default suits a 4-column grid)
+  @param {boolean} [eager] - Load the image eagerly (first row above the fold only)
+  @param {number} [placeholder_index] - 1 to 6, varies the placeholder illustration
+
+  @example
+  {% render 'product-card', product: product, sizes: '(min-width: 990px) 25vw, 50vw' %}
+{% enddoc %}
+{%- liquid
+  assign card_sizes = sizes | default: '(min-width: 1200px) 280px, (min-width: 990px) 25vw, (min-width: 750px) 33vw, 50vw'
+  assign card_loading = 'lazy'
+  if eager
+    assign card_loading = 'eager'
+  endif
+
+  assign placeholder_name = 'product-1'
+  if placeholder_index != blank
+    assign placeholder_name = 'product-' | append: placeholder_index
+  endif
+
+  assign secondary = false
+
+  if product != blank
+    assign card_title = product.title
+    assign card_alt = product.featured_media.alt
+    if card_alt == blank
+      assign card_alt = product.title
+      if collection.title != blank
+        assign card_alt = card_alt | append: ', ' | append: collection.title
+      endif
+    endif
+
+    if settings.card_show_secondary_image and product.media.size > 1
+      if product.media[1].media_type == 'image'
+        assign secondary = product.media[1]
+      endif
+    endif
+  else
+    assign card_title = 'products.card.placeholder_title' | t
+  endif
+-%}
+<div class="product-card{% if secondary %} product-card--has-secondary{% endif %}">
+  {%- if product != blank -%}
+    <a href="{{ product.url }}" class="product-card__link">
+  {%- else -%}
+    <div class="product-card__link">
+  {%- endif -%}
+
+  <div class="product-card__media media media--portrait">
+    {%- if product != blank -%}
+      {%- if product.available == false -%}
+        <span class="badge badge--sold-out">{{ 'products.badge.sold_out' | t }}</span>
+      {%- elsif product.compare_at_price > product.price -%}
+        <span class="badge">{{ 'products.badge.sale' | t }}</span>
+      {%- endif -%}
+    {%- endif -%}
+    {%- if product.featured_media != blank -%}
+      {{
+        product.featured_media
+        | image_url: width: 1080
+        | image_tag:
+          widths: '240, 360, 480, 600, 720, 900, 1080',
+          sizes: card_sizes,
+          loading: card_loading,
+          alt: card_alt,
+          class: 'product-card__image'
+      }}
+      {%- if secondary -%}
+        {{
+          secondary
+          | image_url: width: 1080
+          | image_tag:
+            widths: '240, 360, 480, 600, 720, 900, 1080',
+            sizes: card_sizes,
+            loading: 'lazy',
+            alt: '',
+            class: 'product-card__image product-card__image--secondary'
+        }}
+      {%- endif -%}
+    {%- else -%}
+      {{ placeholder_name | placeholder_svg_tag: 'placeholder-svg' }}
+    {%- endif -%}
+  </div>
+
+  <div class="product-card__info">
+    <h3 class="product-card__title">{{ card_title | escape }}</h3>
+    {% render 'price', product: product %}
+  </div>
+
+  {%- if product != blank -%}
+    </a>
+  {%- else -%}
+    </div>
+  {%- endif -%}
+</div>

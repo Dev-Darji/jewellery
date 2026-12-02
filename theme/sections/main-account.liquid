@@ -1,0 +1,70 @@
+{{ 'component-pages.css' | asset_url | stylesheet_tag }}
+
+<div class="container customer">
+  <header class="page-header">
+    <p class="eyebrow">{{ 'customer.account.eyebrow' | t }}</p>
+    <h1 class="page-header__title">{{ 'customer.account.title' | t: name: customer.first_name }}</h1>
+  </header>
+
+  <div class="customer-account">
+    <section aria-labelledby="OrderHistoryHeading">
+      <h2 id="OrderHistoryHeading" class="customer__heading">{{ 'customer.account.orders' | t }}</h2>
+      {%- paginate customer.orders by 20 -%}
+        {%- if customer.orders.size > 0 -%}
+          <div class="customer-table-wrap">
+            <table class="customer-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'customer.orders.order' | t }}</th>
+                  <th scope="col">{{ 'customer.orders.date' | t }}</th>
+                  <th scope="col">{{ 'customer.orders.payment' | t }}</th>
+                  <th scope="col">{{ 'customer.orders.fulfillment' | t }}</th>
+                  <th scope="col" class="text-end">{{ 'customer.orders.total' | t }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {%- for order in customer.orders -%}
+                  <tr>
+                    <th scope="row">
+                      <a href="{{ order.customer_url }}" aria-label="{{ 'customer.orders.view' | t: name: order.name }}">{{ order.name }}</a>
+                    </th>
+                    <td>{{ order.created_at | time_tag: format: 'date' }}</td>
+                    <td>{{ order.financial_status_label }}</td>
+                    <td>{{ order.fulfillment_status_label }}</td>
+                    <td class="text-end">{{ order.total_net_amount | money_with_currency }}</td>
+                  </tr>
+                {%- endfor -%}
+              </tbody>
+            </table>
+          </div>
+          {%- render 'pagination', paginate: paginate -%}
+        {%- else -%}
+          <p class="customer__intro">{{ 'customer.account.no_orders' | t }}</p>
+          <a href="{{ routes.all_products_collection_url }}" class="button">{{ 'cart.empty.shop' | t }}</a>
+        {%- endif -%}
+      {%- endpaginate -%}
+    </section>
+
+    <aside class="customer-account__aside" aria-labelledby="AccountDetailsHeading">
+      <h2 id="AccountDetailsHeading" class="customer__heading">{{ 'customer.account.details' | t }}</h2>
+      <p>{{ customer.name | escape }}<br>{{ customer.email | escape }}</p>
+      {%- if customer.default_address -%}
+        {{ customer.default_address | format_address }}
+      {%- endif -%}
+      <div class="customer__actions">
+        <a href="{{ routes.account_addresses_url }}" class="button button--secondary">
+          {{- 'customer.account.view_addresses' | t: count: customer.addresses_count -}}
+        </a>
+        <a href="{{ routes.account_logout_url }}" class="customer__link">{{ 'customer.account.logout' | t }}</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.customers.account",
+  "class": "section-main-account",
+  "settings": []
+}
+{% endschema %}

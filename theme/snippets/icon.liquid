@@ -1,0 +1,87 @@
+{% doc %}
+  Thin-line SVG icon set (24 × 24, 1.25 stroke). Size and colour come from CSS (.icon).
+  Icons are decorative: give the parent button or link an accessible name.
+
+  @param {string} icon - Icon name, e.g. search, account, bag, menu, close, whatsapp, hallmark
+  @param {string} [class] - Extra CSS classes
+
+  @example
+  {% render 'icon', icon: 'search' %}
+{% enddoc %}
+{%- liquid
+  assign icon_class = 'icon icon-' | append: icon
+  if class != blank
+    assign icon_class = icon_class | append: ' ' | append: class
+  endif
+-%}
+
+{%- capture paths -%}
+  {%- case icon -%}
+    {%- when 'search' -%}
+      <circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>
+    {%- when 'account' -%}
+      <circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/>
+    {%- when 'bag' -%}
+      <path d="M5 8.5h14l-1.1 12H6.1L5 8.5Z"/><path d="M8.75 8.5V7a3.25 3.25 0 0 1 6.5 0v1.5"/>
+    {%- when 'menu' -%}
+      <path d="M3.5 8.5h17M3.5 15.5h17"/>
+    {%- when 'close' -%}
+      <path d="m6 6 12 12M18 6 6 18"/>
+    {%- when 'chevron-down' -%}
+      <path d="m6 9.5 6 6 6-6"/>
+    {%- when 'chevron-left' -%}
+      <path d="m14.5 6-6 6 6 6"/>
+    {%- when 'chevron-right' -%}
+      <path d="m9.5 6 6 6-6 6"/>
+    {%- when 'arrow-right' -%}
+      <path d="M4 12h15.5M14 6.5l5.5 5.5-5.5 5.5"/>
+    {%- when 'plus' -%}
+      <path d="M12 5v14M5 12h14"/>
+    {%- when 'minus' -%}
+      <path d="M5 12h14"/>
+    {%- when 'check' -%}
+      <path d="m5 12.5 4.5 4.5L19 7.5"/>
+    {%- when 'alert' -%}
+      <circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>
+    {%- when 'mail' -%}
+      <rect x="3" y="5.5" width="18" height="13" rx="1"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>
+    {%- when 'phone' -%}
+      <path d="M20.5 16.4v2.6a1.7 1.7 0 0 1-1.9 1.7 16.8 16.8 0 0 1-7.3-2.6 16.5 16.5 0 0 1-5.1-5.1 16.8 16.8 0 0 1-2.6-7.4A1.7 1.7 0 0 1 5.3 3.7h2.6a1.7 1.7 0 0 1 1.7 1.5c.1.8.3 1.6.6 2.4a1.7 1.7 0 0 1-.4 1.8l-1.1 1.1a13.6 13.6 0 0 0 5.1 5.1l1.1-1.1a1.7 1.7 0 0 1 1.8-.4c.8.3 1.6.5 2.4.6a1.7 1.7 0 0 1 1.4 1.7Z"/>
+    {%- when 'map-pin' -%}
+      <path d="M12 21s-6.5-5.8-6.5-11.5a6.5 6.5 0 0 1 13 0C18.5 15.2 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.25"/>
+    {%- when 'clock' -%}
+      <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
+    {%- when 'instagram' -%}
+      <rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.75"/><path d="M17.25 6.75v.01"/>
+    {%- when 'facebook' -%}
+      <path d="M14.5 21v-7.5h2.75l.5-3.25H14.5V8.4c0-.9.4-1.65 1.75-1.65H18V3.9a21 21 0 0 0-2.55-.15c-2.6 0-4.2 1.55-4.2 4.4v2.1H8.5v3.25h2.75V21"/>
+    {%- when 'youtube' -%}
+      <rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="m10.25 9.25 4.5 2.75-4.5 2.75v-5.5Z"/>
+    {%- when 'pinterest' -%}
+      <circle cx="12" cy="12" r="9"/><path d="m10.6 20.5 1.9-8.2M9.7 14.6c.5.9 1.4 1.4 2.6 1.4 2.3 0 3.9-2 3.9-4.6 0-2.6-2-4.4-4.6-4.4-2.9 0-4.7 2-4.7 4.3 0 1 .4 1.9 1 2.3"/>
+    {%- when 'hallmark' -%}
+      <circle cx="12" cy="9.5" r="6"/><path d="m9.4 9.6 1.8 1.8 3.5-3.6"/><path d="M8.6 14.4 7.25 21 12 18.5l4.75 2.5-1.35-6.6"/>
+    {%- when 'gem' -%}
+      <path d="M6.5 4h11l3.5 5-9 11L3 9l3.5-5Z"/><path d="M3 9h18M12 20 8.75 9 12 4l3.25 5L12 20"/>
+    {%- when 'exchange' -%}
+      <path d="M4.5 10a7.5 7.5 0 0 1 13.2-3.5L19.5 8.5M19.5 4v4.5H15"/><path d="M19.5 14a7.5 7.5 0 0 1-13.2 3.5L4.5 15.5M4.5 20v-4.5H9"/>
+    {%- when 'shield' -%}
+      <path d="M12 3.25 4.75 6v5.75c0 4.6 3.1 7.9 7.25 9 4.15-1.1 7.25-4.4 7.25-9V6L12 3.25Z"/><path d="m9 12.25 2.1 2.1 4-4.1"/>
+    {%- when 'truck' -%}
+      <path d="M3 6.5h11v9.5H3zM14 9.5h3.75L21 12.75V16h-7"/><circle cx="7" cy="17.5" r="1.75"/><circle cx="17.25" cy="17.5" r="1.75"/>
+    {%- when 'sparkle' -%}
+      <path d="M12 3.5c.6 4.3 2.2 5.9 6.5 6.5-4.3.6-5.9 2.2-6.5 6.5-.6-4.3-2.2-5.9-6.5-6.5 4.3-.6 5.9-2.2 6.5-6.5Z"/><path d="M18.5 15.5c.25 1.6.9 2.25 2.5 2.5-1.6.25-2.25.9-2.5 2.5-.25-1.6-.9-2.25-2.5-2.5 1.6-.25 2.25-.9 2.5-2.5Z"/>
+    {%- when 'heart' -%}
+      <path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.1a4.4 4.4 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20Z"/>
+  {%- endcase -%}
+{%- endcapture -%}
+
+{%- if icon == 'whatsapp' -%}
+  <svg class="{{ icon_class }}" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false">
+    <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.91-2.2-.24-.58-.49-.5-.67-.51l-.57-.01c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.62.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.28-.2-.57-.35m-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.37l-.36-.22-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41Z"/>
+  </svg>
+{%- elsif paths != blank -%}
+  <svg class="{{ icon_class }}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    {{- paths -}}
+  </svg>
+{%- endif -%}

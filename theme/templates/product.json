@@ -1,0 +1,55 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "details": {
+          "type": "accordion",
+          "settings": {
+            "heading": "Details",
+            "source": "details",
+            "open": true
+          }
+        },
+        "care": {
+          "type": "accordion",
+          "settings": {
+            "heading": "Care",
+            "source": "custom",
+            "content": "<p>Store each piece separately in its pouch to avoid scratches. Keep away from perfume, hairspray and chlorinated water. Wipe gently with a soft, dry cloth after wearing. For a deep clean, bring it to us once a year at no charge.</p>",
+            "open": false
+          }
+        },
+        "shipping": {
+          "type": "accordion",
+          "settings": {
+            "heading": "Shipping and returns",
+            "source": "custom",
+            "content": "<p>Free, fully insured delivery across India in tamper-proof packaging, usually within 3 to 7 working days. Unworn pieces can be returned within 15 days with the invoice and certificate. Custom and engraved pieces cannot be returned, but are covered by lifetime exchange.</p>",
+            "open": false
+          }
+        }
+      },
+      "block_order": ["details", "care", "shipping"],
+      "settings": {
+        "picker_type": "buttons",
+        "show_eyebrow": true,
+        "show_sku": true,
+        "show_trust": true,
+        "trust_1": "BIS Hallmarked gold",
+        "trust_2": "Free insured delivery",
+        "trust_3": "Lifetime exchange"
+      }
+    },
+    "related": {
+      "type": "related-products",
+      "settings": {
+        "eyebrow": "Complete the look",
+        "heading": "You may also love",
+        "intent": "related",
+        "products_to_show": 4
+      }
+    }
+  },
+  "order": ["main", "related"]
+}

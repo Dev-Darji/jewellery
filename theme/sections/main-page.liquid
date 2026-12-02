@@ -1,0 +1,19 @@
+{{ 'component-pages.css' | asset_url | stylesheet_tag }}
+
+<article class="container page-content">
+  <header class="page-header">
+    {%- render 'breadcrumbs' -%}
+    <h1 class="page-header__title">{{ page.title | escape }}</h1>
+  </header>
+  <div class="content-narrow rte page-content__body">
+    {{ page.content }}
+  </div>
+</article>
+
+{% schema %}
+{
+  "name": "t:sections.main_page.name",
+  "class": "section-main-page",
+  "settings": []
+}
+{% endschema %}

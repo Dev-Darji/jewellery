@@ -1,0 +1,30 @@
+{% doc %}
+  BreadcrumbList structured data. Called by the breadcrumbs snippet.
+
+  @param {string} names - Crumb names joined by the separator
+  @param {string} urls - Crumb URLs (relative) joined by the separator
+  @param {string} separator - Separator used to join names and urls
+
+  @example
+  {% render 'json-ld-breadcrumbs', names: 'Home|~|Rings', urls: '/|~|/collections/rings', separator: '|~|' %}
+{% enddoc %}
+{%- liquid
+  assign name_list = names | split: separator
+  assign url_list = urls | split: separator
+-%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {%- for crumb_name in name_list -%}
+        {
+          "@type": "ListItem",
+          "position": {{ forloop.index }},
+          "name": {{ crumb_name | json }},
+          "item": {{ request.origin | append: url_list[forloop.index0] | json }}
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  }
+</script>

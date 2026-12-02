@@ -1,0 +1,52 @@
+{% doc %}
+  Organization and WebSite (with SearchAction) structured data. Rendered on the home page only.
+
+  @example
+  {% render 'json-ld-organization' %}
+{% enddoc %}
+{%- liquid
+  assign brand = settings.brand_name | default: shop.name
+  assign networks = 'instagram,facebook,youtube,pinterest' | split: ','
+  assign same_as = ''
+  for network in networks
+    assign setting_key = 'social_' | append: network
+    if settings[setting_key] != blank
+      assign same_as = same_as | append: settings[setting_key] | append: '|'
+    endif
+  endfor
+  assign same_as_list = same_as | split: '|'
+-%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": {{ shop.url | append: '/#organization' | json }},
+        "name": {{ brand | json }},
+        "url": {{ shop.url | json }}
+        {%- if settings.logo != blank -%}
+          ,"logo": {{ settings.logo | image_url: width: 600 | prepend: 'https:' | json }}
+        {%- endif -%}
+        {%- if same_as_list.size > 0 -%}
+          ,"sameAs": {{ same_as_list | json }}
+        {%- endif -%}
+      },
+      {
+        "@type": "WebSite",
+        "@id": {{ shop.url | append: '/#website' | json }},
+        "name": {{ brand | json }},
+        "url": {{ shop.url | json }},
+        "publisher": { "@id": {{ shop.url | append: '/#organization' | json }} },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": {
+            "@type": "EntryPoint",
+            "urlTemplate": {{ shop.url | append: routes.search_url | append: '?q={search_term_string}' | json }}
+          },
+          "query-input": "required name=search_term_string"
+        }
+      }
+    ]
+  }
+</script>

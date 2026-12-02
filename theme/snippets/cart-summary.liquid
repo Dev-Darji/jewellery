@@ -1,0 +1,55 @@
+{% doc %}
+  Cart totals, order note and checkout button. Shared by the cart drawer and cart page.
+  Must be rendered inside a form that posts to routes.cart_url.
+
+  @param {string} context - "drawer" or "page", keeps element ids unique
+
+  @example
+  {% render 'cart-summary', context: 'drawer' %}
+{% enddoc %}
+{%- assign note_id = 'CartNote-' | append: context -%}
+<div class="cart-summary">
+  <p class="form-message form-message--error" role="alert" data-cart-error hidden></p>
+
+  {%- if settings.cart_show_note -%}
+    <details class="cart-summary__note"{% if cart.note != blank %} open{% endif %}>
+      <summary class="link-arrow">{{ 'cart.note.toggle' | t }}</summary>
+      <label for="{{ note_id }}" class="visually-hidden">{{ 'cart.note.label' | t }}</label>
+      <textarea
+        id="{{ note_id }}"
+        class="field__input"
+        name="note"
+        rows="3"
+        placeholder="{{ 'cart.note.placeholder' | t }}"
+        data-cart-note
+      >{{ cart.note }}</textarea>
+    </details>
+  {%- endif -%}
+
+  {%- if cart.cart_level_discount_applications.size > 0 -%}
+    <ul class="cart-summary__discounts" role="list">
+      {%- for discount in cart.cart_level_discount_applications -%}
+        <li>
+          <span>{{ discount.title | escape }}</span>
+          <span>&minus;{{ discount.total_allocated_amount | money }}</span>
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+
+  <div class="cart-summary__total">
+    <span>{{ 'cart.subtotal' | t }}</span>
+    <span>{{ cart.total_price | money }}</span>
+  </div>
+  <p class="cart-summary__taxes">
+    {%- if cart.taxes_included -%}
+      {{ 'cart.taxes_included' | t }}
+    {%- else -%}
+      {{ 'cart.taxes_at_checkout' | t }}
+    {%- endif -%}
+  </p>
+
+  <button type="submit" name="checkout" class="button button--full cart-summary__checkout">
+    {{- 'cart.checkout' | t -}}
+  </button>
+</div>

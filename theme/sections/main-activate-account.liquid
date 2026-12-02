@@ -1,0 +1,54 @@
+{{ 'component-pages.css' | asset_url | stylesheet_tag }}
+
+<div class="container customer customer--narrow">
+  <header class="page-header">
+    <h1 class="page-header__title">{{ 'customer.activate.title' | t }}</h1>
+    <p class="page-header__text">{{ 'customer.activate.text' | t }}</p>
+  </header>
+
+  {%- form 'activate_customer_password', novalidate: 'novalidate' -%}
+    {%- render 'form-errors', errors: form.errors -%}
+    <div class="customer__fields">
+      <div class="field">
+        <label class="field__label" for="ActivatePassword">{{ 'customer.fields.password' | t }}</label>
+        <input
+          id="ActivatePassword"
+          class="field__input"
+          type="password"
+          name="customer[password]"
+          autocomplete="new-password"
+          required
+          {% if form.errors contains 'password' %}
+            aria-invalid="true"
+          {% endif %}
+        >
+      </div>
+      <div class="field">
+        <label class="field__label" for="ActivatePasswordConfirm">{{ 'customer.fields.password_confirm' | t }}</label>
+        <input
+          id="ActivatePasswordConfirm"
+          class="field__input"
+          type="password"
+          name="customer[password_confirmation]"
+          autocomplete="new-password"
+          required
+          {% if form.errors contains 'password_confirmation' %}
+            aria-invalid="true"
+          {% endif %}
+        >
+      </div>
+    </div>
+    <div class="customer__actions">
+      <button type="submit" class="button">{{ 'customer.activate.submit' | t }}</button>
+      <button type="submit" name="decline" class="customer__link">{{ 'customer.activate.decline' | t }}</button>
+    </div>
+  {%- endform -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.customers.activate",
+  "class": "section-main-activate-account",
+  "settings": []
+}
+{% endschema %}

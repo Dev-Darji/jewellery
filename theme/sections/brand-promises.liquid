@@ -1,0 +1,172 @@
+{{ 'section-brand-promises.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign section_class = 'section brand-promises'
+  if section.settings.background == 'soft'
+    assign section_class = section_class | append: ' section--soft'
+  endif
+-%}
+
+<section class="{{ section_class }}">
+  <div class="container">
+    {%- render 'section-heading',
+      eyebrow: section.settings.eyebrow,
+      heading: section.settings.heading,
+      text: section.settings.text
+    -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <ul class="brand-promises__list" role="list">
+        {%- for block in section.blocks -%}
+          <li class="brand-promise" {{ block.shopify_attributes }}>
+            {%- render 'icon', icon: block.settings.icon, class: 'brand-promise__icon' -%}
+            {%- if block.settings.title != blank -%}
+              <h3 class="brand-promise__title">{{ block.settings.title | escape }}</h3>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <p class="brand-promise__text">{{ block.settings.text | escape }}</p>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:sections.brand_promises.name",
+  "class": "section-brand-promises",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.common.eyebrow.label",
+      "default": "Our promise"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.common.heading.label",
+      "default": "Why families choose us"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.common.text.label"
+    },
+    {
+      "type": "select",
+      "id": "background",
+      "label": "t:sections.common.background.label",
+      "options": [
+        {
+          "value": "default",
+          "label": "t:sections.common.background.options.default"
+        },
+        {
+          "value": "soft",
+          "label": "t:sections.common.background.options.soft"
+        }
+      ],
+      "default": "soft"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "promise",
+      "name": "t:sections.brand_promises.blocks.promise.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:sections.brand_promises.blocks.promise.settings.icon.label",
+          "options": [
+            {
+              "value": "hallmark",
+              "label": "t:sections.brand_promises.blocks.promise.settings.icon.options.hallmark"
+            },
+            {
+              "value": "sparkle",
+              "label": "t:sections.brand_promises.blocks.promise.settings.icon.options.sparkle"
+            },
+            {
+              "value": "exchange",
+              "label": "t:sections.brand_promises.blocks.promise.settings.icon.options.exchange"
+            },
+            {
+              "value": "shield",
+              "label": "t:sections.brand_promises.blocks.promise.settings.icon.options.shield"
+            },
+            {
+              "value": "truck",
+              "label": "t:sections.brand_promises.blocks.promise.settings.icon.options.truck"
+            },
+            {
+              "value": "gem",
+              "label": "t:sections.brand_promises.blocks.promise.settings.icon.options.gem"
+            },
+            {
+              "value": "heart",
+              "label": "t:sections.brand_promises.blocks.promise.settings.icon.options.heart"
+            }
+          ],
+          "default": "hallmark"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.common.heading.label",
+          "default": "BIS Hallmarked"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:sections.common.text.label",
+          "default": "Every gold piece carries the BIS hallmark, your guarantee of the purity you pay for."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.brand_promises.presets.name",
+      "blocks": [
+        {
+          "type": "promise",
+          "settings": {
+            "icon": "hallmark",
+            "title": "BIS Hallmarked",
+            "text": "Every gold piece carries the BIS hallmark, your guarantee of the purity you pay for."
+          }
+        },
+        {
+          "type": "promise",
+          "settings": {
+            "icon": "sparkle",
+            "title": "Handcrafted designs",
+            "text": "Shaped, set and polished by karigars with decades at the bench, never mass-cast."
+          }
+        },
+        {
+          "type": "promise",
+          "settings": {
+            "icon": "exchange",
+            "title": "Lifetime exchange",
+            "text": "Exchange your jewellery with us at the prevailing gold rate, for as long as you own it."
+          }
+        },
+        {
+          "type": "promise",
+          "settings": {
+            "icon": "shield",
+            "title": "Insured delivery",
+            "text": "Fully insured, tamper-proof packaging to your door, anywhere in India."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,12 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-list-collections",
+      "settings": {
+        "heading": "Our collections",
+        "sort": "alphabetical"
+      }
+    }
+  },
+  "order": ["main"]
+}

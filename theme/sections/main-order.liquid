@@ -1,0 +1,111 @@
+{{ 'component-pages.css' | asset_url | stylesheet_tag }}
+
+<div class="container customer">
+  <header class="page-header">
+    <a href="{{ routes.account_url }}" class="customer__link">{{ 'customer.order.back' | t }}</a>
+    <h1 class="page-header__title">{{ 'customer.order.title' | t: name: order.name }}</h1>
+  </header>
+
+  {%- assign order_date = order.created_at | time_tag: format: 'date' -%}
+  <div class="customer-order__meta">
+    <p>{{ 'customer.order.placed' | t: date: order_date }}</p>
+    <p>{{ 'customer.orders.payment' | t }}: {{ order.financial_status_label }}</p>
+    <p>{{ 'customer.orders.fulfillment' | t }}: {{ order.fulfillment_status_label }}</p>
+    {%- if order.cancelled -%}
+      {%- assign cancelled_date = order.cancelled_at | time_tag: format: 'date' -%}
+      <p>{{ 'customer.order.cancelled' | t: date: cancelled_date }}</p>
+    {%- endif -%}
+  </div>
+
+  <div class="customer-table-wrap">
+    <table class="customer-table">
+      <caption class="visually-hidden">{{ 'customer.order.title' | t: name: order.name }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'customer.order.product' | t }}</th>
+          <th scope="col">{{ 'customer.order.sku' | t }}</th>
+          <th scope="col" class="text-end">{{ 'customer.order.price' | t }}</th>
+          <th scope="col" class="text-end">{{ 'customer.order.quantity' | t }}</th>
+          <th scope="col" class="text-end">{{ 'customer.orders.total' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%- for line_item in order.line_items -%}
+          <tr>
+            <th scope="row">
+              {%- if line_item.url != blank -%}
+                <a href="{{ line_item.url }}">{{ line_item.title | escape }}</a>
+              {%- else -%}
+                {{ line_item.title | escape }}
+              {%- endif -%}
+              {%- if line_item.fulfillment -%}
+                {%- assign fulfilled_date = line_item.fulfillment.created_at | time_tag: format: 'date' -%}
+                <br><span class="text-muted">
+                  {{- 'customer.order.fulfilled' | t: date: fulfilled_date -}}
+                  {%- if line_item.fulfillment.tracking_url %}
+                    &middot; <a href="{{ line_item.fulfillment.tracking_url }}" target="_blank" rel="noopener">{{ 'customer.order.track' | t }}</a>
+                  {%- endif -%}
+                </span>
+              {%- endif -%}
+            </th>
+            <td>{{ line_item.sku | default: '-' }}</td>
+            <td class="text-end">{{ line_item.final_price | money }}</td>
+            <td class="text-end">{{ line_item.quantity }}</td>
+            <td class="text-end">{{ line_item.final_line_price | money }}</td>
+          </tr>
+        {%- endfor -%}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row" colspan="4">{{ 'customer.order.subtotal' | t }}</th>
+          <td class="text-end">{{ order.line_items_subtotal_price | money }}</td>
+        </tr>
+        {%- for discount_application in order.cart_level_discount_applications -%}
+          <tr>
+            <th scope="row" colspan="4">{{ 'customer.order.discount' | t }} ({{ discount_application.title | escape }})</th>
+            <td class="text-end">-{{ discount_application.total_allocated_amount | money }}</td>
+          </tr>
+        {%- endfor -%}
+        {%- for shipping_method in order.shipping_methods -%}
+          <tr>
+            <th scope="row" colspan="4">{{ 'customer.order.shipping' | t }} ({{ shipping_method.title | escape }})</th>
+            <td class="text-end">{{ shipping_method.price | money }}</td>
+          </tr>
+        {%- endfor -%}
+        {%- for tax_line in order.tax_lines -%}
+          <tr>
+            <th scope="row" colspan="4">{{ tax_line.title | escape }} ({{ tax_line.rate_percentage }}%)</th>
+            <td class="text-end">{{ tax_line.price | money }}</td>
+          </tr>
+        {%- endfor -%}
+        <tr>
+          <th scope="row" colspan="4">{{ 'customer.orders.total' | t }}</th>
+          <td class="text-end"><strong>{{ order.total_net_amount | money_with_currency }}</strong></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="customer-order__addresses">
+    {%- if order.billing_address -%}
+      <div>
+        <h2 class="customer__heading">{{ 'customer.order.billing' | t }}</h2>
+        {{ order.billing_address | format_address }}
+      </div>
+    {%- endif -%}
+    {%- if order.shipping_address -%}
+      <div>
+        <h2 class="customer__heading">{{ 'customer.order.shipping_address' | t }}</h2>
+        {{ order.shipping_address | format_address }}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sections.customers.order",
+  "class": "section-main-order",
+  "settings": []
+}
+{% endschema %}
